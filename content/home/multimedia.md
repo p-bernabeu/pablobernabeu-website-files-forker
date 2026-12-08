@@ -9,7 +9,7 @@ active = true  # Activate this widget? true/false
 weight = 150  # Order that this section will appear.
 
 title = "Videos and Podcasts"
-subtitle = "Not the most riveting channel on <a href='https://www.youtube.com/@pablo-bernabeu/videos'><b>YouTube</b></a>—much less on <a href='https://open.spotify.com/show/4QXENVjprdaGkTvOexGvD3'><b>Spotify</b></a>, <a href='https://podcasts.apple.com/us/podcast/codex-mentis-science-and-technology-to-study-cognition/id1837010092'><b>Apple Podcasts</b></a>, <a href='https://www.audible.co.uk/podcast/Codex-Mentis-Science-and-technology-to-study-cognition/B0GNJC33DW'><b>Audible</b></a> or <a href='https://www.ivoox.com/en/podcast-codex-mentis-science-and-tech-to-study-cognition_sq_f12741704_1.html'><b>iVoox</b></a>."
+subtitle = "Not the most riveting channel on <a href='https://www.youtube.com/@pablo-bernabeu/videos'><b>YouTube</b></a>, much less on <a href='https://open.spotify.com/show/4QXENVjprdaGkTvOexGvD3'><b>Spotify</b></a>, <a href='https://podcasts.apple.com/us/podcast/codex-mentis-science-and-technology-to-study-cognition/id1837010092'><b>Apple Podcasts</b></a>, <a href='https://www.audible.co.uk/podcast/Codex-Mentis-Science-and-technology-to-study-cognition/B0GNJC33DW'><b>Audible</b></a> or <a href='https://www.ivoox.com/en/podcast-codex-mentis-science-and-tech-to-study-cognition_sq_f12741704_1.html'><b>iVoox</b></a>."
 
 [design]
 # Choose how many columns the section has. Valid values: 1 or 2.
@@ -87,34 +87,42 @@ document.addEventListener('DOMContentLoaded', function() {
     this.innerHTML = isExpanding ? '<i class="fas fa-chevron-up"></i>&nbsp;Collapse all video descriptions' : '<i class="fas fa-chevron-down"></i>&nbsp;Expand all video descriptions';
   });
 
-  // Alternating backgrounds: wrap each video entry (h3 + content) in a div
-  const h3s = document.querySelectorAll('#multimedia h3');
-  if (h3s.length > 0) {
-    const container = h3s[0].parentElement;
-    const children = Array.from(container.children);
-    const entries = [];
-    let currentGroup = null;
+  // The alternating backgrounds come from the .multimedia-entry wrappers written
+  // around each entry below. They used to be added here, but moving an iframe
+  // in the document makes the browser load it at once, so all the videos were
+  // downloaded with the page despite loading="lazy".
+});
 
-    for (const child of children) {
-      if (child.tagName === 'H3') {
-        if (currentGroup) entries.push(currentGroup);
-        currentGroup = [child];
-      } else if (currentGroup) {
-        currentGroup.push(child);
-      }
-    }
-    if (currentGroup) entries.push(currentGroup);
-
-    entries.forEach(function(group, i) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'multimedia-entry' + (i % 2 === 0 ? ' bg-alt' : '');
-      group[0].parentNode.insertBefore(wrapper, group[0]);
-      group.forEach(function(el) { wrapper.appendChild(el); });
-    });
+// Each video below is a link to YouTube that shows a thumbnail kept on this
+// site, so the page does not contact YouTube until a video is played. Pressing
+// the link, by click or with Enter, puts the player in its place and starts
+// it. A click meant to open a new tab or window is left to the browser, and the
+// Lancaster talk, whose channel does not allow it to be embedded, stays a link.
+document.addEventListener('click', function(event) {
+  const link = event.target.closest('#multimedia a.video-placeholder:not(.video-placeholder-external)');
+  if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    return;
   }
+  const id = new URL(link.href).searchParams.get('v');
+  if (!id) {
+    return;
+  }
+  event.preventDefault();
+  const player = document.createElement('iframe');
+  player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1';
+  player.title = (link.getAttribute('aria-label') || 'Play video: YouTube').replace(/^Play video: /, 'Video: ');
+  player.style.cssText = link.style.cssText;
+  player.style.border = '0';
+  player.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+  player.setAttribute('allowfullscreen', '');
+  player.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  link.replaceWith(player);
+  player.focus();
 });
 </script>
 
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Unlock the Lab: Your guide to reading science like a scientist
 
@@ -122,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-In this episode of Codex Mentis, we explore the underlying machinery of scientific truth to understand how research reaches the public and why a healthy dose of scepticism is vital for its evaluation. The conversation begins with an overview of Dr Pablo Bernabeu's interactive web application which uses a unique peer-anchored design to help users calibrate their judgements by predicting community standards across forty-eight fictional research scenarios. We discuss how this tool trains participants to identify critical red flags such as predatory publishing models, underpowered sample sizes and overblown conclusions that often mask mundane data behind sensationalised media narratives. Transitioning to real-world research integrity, the episode reviews a systematic meta-analysis quantifying the prevalence of misconduct and explores the pervasive culture of silence revealed by the stark discrepancy between those admitting to questionable research practices and those witnessing them in colleagues. We examine granular behaviours like hypothesising after results are known (HARKing) and salami publication before explaining the randomised response technique which is a mathematical method used in large-scale surveys to elicit honest answers about sensitive misconduct. The discussion also addresses qualitative findings that characterise academia as a 'bad barrel' where systemic 'publish or perish' pressures and an over-reliance on journal impact factors actively discourage the publication of valid negative results. Finally, we analyse a massive quantitative study of over forty-one million papers revealing a structural paradox where artificial intelligence tools accelerate individual careers and impact while simultaneously contracting the collective focus of science by automating established centres of knowledge rather than exploring unknown frontiers.
+In this episode of Codex Mentis, we look at how research is produced and reaches the public, and why it needs to be read with scepticism. We begin with Dr Pablo Bernabeu's web application, which uses a peer-anchored design to help users calibrate their judgements by predicting community standards across forty-eight fictional research scenarios. It trains them to identify red flags such as predatory publishing, underpowered samples and overblown conclusions that often hide mundane data behind sensationalised media narratives. We then turn to research integrity, beginning with a systematic review and meta-analysis of the prevalence of misconduct. Far fewer researchers admit to questionable research practices than report seeing them in colleagues, a gap that points to a culture of silence. We examine practices such as hypothesising after the results are known (HARKing) and salami publication. We also explain the randomised response technique, a mathematical method used in large-scale surveys to elicit honest answers about misconduct. Qualitative findings describe academia as a 'bad barrel', where systemic 'publish or perish' pressures and over-reliance on journal impact factors discourage the publication of valid negative results. Finally, a study of over forty-one million papers finds that artificial intelligence tools accelerate scientists' careers and raise their impact, but narrow the collective focus of science. The tools seem to automate established fields without exploring new ones.
 
 Further details on the app and the workshop are available at https://pablobernabeu.github.io/software/unlock-the-lab.
 
@@ -147,10 +155,12 @@ Hao, Q., Xu, F., Li, Y., & Evans, J. (2026). Artificial intelligence tools expan
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Unlock the Lab: Your guide to reading science like a scientist" loading="lazy" src="https://www.youtube-nocookie.com/embed/kvkKu_a7fZI" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:2.5%; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=kvkKu_a7fZI" aria-label="Play video: Unlock the Lab: Your guide to reading science like a scientist" style="position:absolute; top:0; left:2.5%; width:95%; height:95%;"><img src="/img/videos/kvkKu_a7fZI.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Modality switch effects: The brain friction of switching senses
 
@@ -158,7 +168,7 @@ style = "position:absolute; top:0; left:2.5%; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-This episode explores whether the human mind functions as an abstract symbol processor or a physical simulator deeply rooted in bodily experience. We delve into the 'modality switch effect', a phenomenon where shifting from one sensory modality to another, such as from sound to sight, incurs a measurable cognitive penalty. Foundational research initially showed that people are consistently slower when verifying properties of concepts across different senses, suggesting the brain must physically reconfigure its neural resources to understand language. However, later studies proposed that our brains might be efficient rather than thorough, often relying on 'quick and fuzzy' linguistic shortcuts before booting up heavy sensory simulations. New evidence from event-related potential studies shows that this sensory activation occurs as early as 160 milliseconds after seeing a word, reinforcing the idea that grounding is a fundamental part of accessing meaning. We also discuss findings that demonstrate how even second languages, typically learned in abstract classroom settings, recruit the body's native sensory systems. Furthermore, the latest research indicates that these perceptual simulations are so automatic they activate even during 'shallow' tasks where participants are not explicitly trying to process word meaning. Finally, we consider what this means for a world increasingly dominated by flat screens and artificial intelligence, questioning if a lack of physical interaction might lead to a shallowing of human thought.
+This episode explores whether the human mind functions as an abstract symbol processor or as a simulator rooted in bodily experience. The 'modality switch effect' is the measurable cognitive cost of shifting from one sensory modality to another, such as from sound to sight. Early research showed that people are consistently slower to verify properties of concepts after switching senses, suggesting that the brain must reconfigure its neural resources to understand language. However, later studies proposed that the brain might favour efficiency, often relying on 'quick and fuzzy' linguistic shortcuts before engaging costlier sensory simulations. Event-related potential studies show that the switch effect occurs as early as 160 milliseconds after seeing a word, supporting the idea that grounding is a fundamental part of accessing meaning. Other findings suggest that even second languages, typically learned in abstract classroom settings, can recruit the body's native sensory systems. Recent research indicates that these simulations are so automatic that they activate even during 'shallow' tasks, in which participants are not explicitly trying to process word meaning. Finally, we ask whether, in a world increasingly shaped by flat screens and artificial intelligence, a lack of physical interaction might make human thought shallower.
 
 #### References (in order of appearance)
 
@@ -174,7 +184,7 @@ Hald, L. A., Marshall, J.-A., Janssen, D. P., & Garnham, A. (2011). Switching mo
 
 Bernabeu, P., Willems, R. M., & Louwerse, M. M. (2017). Modality switch effects emerge early and increase throughout conceptual processing: Evidence from ERPs. In G. Gunzelmann, A. Howes, T. Tenbrink, & E. J. Davelaar (Eds.), *Proceedings of the 39th Annual Conference of the Cognitive Science Society* (pp. 1629–1634). Austin, TX: Cognitive Science Society. https://doi.org/10.31234/osf.io/a5pcz
 
-Platonova, O., & Miklashevsky, A. (2025). Warm and fuzzy: Perceptual semantics can be activated even during shallow lexical processing. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, *51*(9), 1471–1496. https://dx.doi.org/10.1037/xlm0001429
+Platonova, O., & Miklashevsky, A. (2025). Warm and fuzzy: Perceptual semantics can be activated even during shallow lexical processing. *Journal of Experimental Psychology: Learning, Memory, and Cognition*, *51*(9), 1471–1496. https://doi.org/10.1037/xlm0001429
 
 Wentura, D., Shi, E., & Degner, J. (2024). Examining modal and amodal language processing in proficient bilinguals: Evidence from the modality-switch paradigm. *Frontiers in Human Neuroscience*, *18*, Article 1426093. https://doi.org/10.3389/fnhum.2024.1426093
 
@@ -183,10 +193,12 @@ Wentura, D., Shi, E., & Degner, J. (2024). Examining modal and amodal language p
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Modality switch effects: The brain friction of switching senses" loading="lazy" src="https://www.youtube-nocookie.com/embed/for6EvX5wDE" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=for6EvX5wDE" aria-label="Play video: Modality switch effects: The brain friction of switching senses" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/for6EvX5wDE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; The dead salmon problem: Multiple tests, minimality and data driven alternatives
 
@@ -194,11 +206,11 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-In 2009, a deceased Atlantic salmon was placed inside a functional magnetic resonance imaging scanner to test its calibration parameters. Although the subject was undeniably dead, the standard statistical software produced results suggesting the fish was actively contemplating human emotions. This bizarre outcome highlights a systemic fragility in modern science known as the multiple tests trap, where conducting thousands of tests without adjustment guarantees that random noise will eventually look like a discovery. Just as flipping a coin enough times will inevitably produce a streak of ten heads, asking too many questions of a large dataset ensures that a researcher will find significant results purely by luck.
+In 2009, a dead Atlantic salmon was placed in a functional magnetic resonance imaging scanner to test its calibration parameters. Standard statistical software produced results suggesting that the fish was contemplating human emotions. This illustrates a widespread problem in science, the multiple tests trap. Conducting thousands of tests without adjustment guarantees that random noise will eventually look like a discovery, just as enough coin flips will produce a streak of ten heads.
 
-Escaping this trap requires rigorous pre-planning and methodological self-restraint to avoid the statistical cheating known as hypothesising after the results are known. While the classical Bonferroni correction acts as a 'sledgehammer' by dividing the significance threshold by the total number of tests, more sensitive sequential procedures like the Holm-Bonferroni method offer a more refined approach. Modern researchers often prefer sophisticated data-driven strategies such as permutation testing, which shuffles experimental labels thousands of times to build a custom noise map specific to the dataset rather than relying on broad theoretical assumptions.
+Escaping the trap requires advance planning and methodological restraint to avoid the statistical cheating known as hypothesising after the results are known. The classical Bonferroni correction acts as a 'sledgehammer', dividing the significance threshold by the number of tests, whereas sequential procedures such as the Holm-Bonferroni method are more sensitive. Researchers often prefer data-driven strategies such as permutation testing, which shuffles the experimental labels thousands of times to build a null distribution from the dataset itself.
 
-Choosing between the precise spatial localisation of maximum t-statistic testing and the sensitive yet fuzzy cluster-based methods reveals that statistical truth is often a philosophical judgement call. Ultimately, the decision of how to define a family of tests depends on the logical structure of a scientific claim and the intent of the investigator. By embracing the principle of test minimality, researchers can move beyond mere p-value adjustments and toward a more robust, transparent and honest scientific practice.
+The choice between the precise spatial localisation of maximum t-statistic testing and the sensitivity of cluster-based methods shows that statistical conclusions often rest on a philosophical judgement. How to define a family of tests depends on the logical structure of a claim and the intent of the investigator. By applying the principle of test minimality, researchers can go beyond adjusting p-values and work towards more robust, transparent and honest science.
 
 #### References
 
@@ -225,10 +237,12 @@ Rubin, M. (2021). When to adjust alpha during multiple testing: A consideration 
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: The dead salmon problem: Multiple tests, minimality and data driven alternatives" loading="lazy" src="https://www.youtube-nocookie.com/embed/v5OF4qziTaE" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=v5OF4qziTaE" aria-label="Play video: The dead salmon problem: Multiple tests, minimality and data driven alternatives" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/v5OF4qziTaE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; The digital parrot or the universal machine? Debating the mind in the model
 
@@ -236,15 +250,15 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-Can a machine that writes Shakespearean sonnets about traffic jams actually help us understand the human soul? In this episode of Codex Mentis, we dive into a 'potential bomb' thrown into the heart of cognitive science: the rise of Large Language Models (LLMs) and their challenge to how we think humans learn to speak.
+In this episode of Codex Mentis, we ask whether a machine that writes Shakespearean sonnets about traffic jams can help us understand the human mind. Large Language Models (LLMs) could unsettle cognitive science, as they challenge how we think humans learn to speak.
 
-For fifty years, the 'nativist' view, championed by Noam Chomsky, argued that children are born with a 'built-in grammar' because the speech they hear is too messy and 'impoverished' to learn from scratch—a concept known as the Poverty of Stimulus. However, new research suggests LLMs provide an 'existence proof' that complex grammar can indeed be mastered through pure statistical patterns alone, potentially refuting half a century of linguistic theory.
+For fifty years, the 'nativist' view championed by Noam Chomsky argued that children are born with a 'built-in grammar'. In this argument from the poverty of the stimulus, the speech children hear is too messy and 'impoverished' to learn from scratch. However, new research suggests that LLMs provide an 'existence proof' that complex grammar can be mastered through statistical patterns alone, which could refute that view.
 
-But are these models truly 'brain-like,' or are we looking at a 'Cessna vs. Bird' problem? While both an aircraft and a bird achieve flight, their internal mechanisms are worlds apart. We explore the rigorous 'Four Questions' framework from ethologist Niklas Tinbergen to see where the comparison between silicon and synapse breaks down—from the lack of biological evolution to the 'unimodal' nature of text-only training.
+A further question is whether these models are 'brain-like'. A Cessna and a bird both fly, but by very different mechanisms, and the same may be true of a language model and a brain. We use the 'Four Questions' of the ethologist Niko Tinbergen to see where the comparison breaks down, from the lack of biological evolution to 'unimodal', text-only training.
 
-We also tackle the 'Grounding Problem' and the 'Spanish Dictionary' thought experiment: can a model truly 'understand' a sunset if it has only ever read descriptions of one? We discuss the fascinating dissociation between formal linguistic competence (grammar) and functional competence (thought), and why the model's greatest failures—like its inability to handle unwritten sign languages or pass the BabyLM Challenge—might be its most important scientific gifts.
+The 'Grounding Problem' and the 'Spanish Dictionary' thought experiment ask whether a model can 'understand' a sunset if it has only ever read descriptions of one. We discuss the dissociation between formal linguistic competence (grammar) and functional competence (thought). The models' greatest failures, such as their inability to handle unwritten sign languages or to reach human-level results in the first BabyLM Challenge, might be the most valuable for science.
 
-Join us as we determine if LLMs are a new theory of the mind or simply the sharpest tool cognitive science has ever been handed.
+Finally, we ask whether LLMs are a new theory of the mind or a powerful tool for cognitive science.
 
 #### References (in order of appearance)
 
@@ -276,10 +290,12 @@ Warstadt, A., Mueller, A., Choshen, L., Wilcox, E., Zhuang, C., Ciro, J., Mosque
 </div>
 
 <div style = "position: relative; margin-top: 1.4rem; padding-top: 56.25%;">
-<iframe title="Video: The digital parrot or the universal machine? Debating the mind in the model" loading="lazy" src="https://www.youtube-nocookie.com/embed/7lOVAkCk-sc" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=7lOVAkCk-sc" aria-label="Play video: The digital parrot or the universal machine? Debating the mind in the model" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/7lOVAkCk-sc.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Beyond the cloud: Reclaiming data sovereignty in speech transcription
 
@@ -287,17 +303,19 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-In this episode of Codex Mentis, we explore the critical intersection of generative AI and research methodology, focusing on a production-ready, open-source workflow for secure speech transcription developed by Dr Pablo Bernabeu. While OpenAI’s Whisper models have set a new gold standard for speech-to-text accuracy, relying on consumer-grade cloud interfaces like ChatGPT or Google Gemini often proves incompatible with the rigorous demands of academic and clinical research. We dissect the three primary limitations of these cloud-based tools—restrictive file size caps, a lack of methodological reproducibility, and the significant privacy and GDPR risks inherent in transmitting sensitive human data to third-party servers. The discussion highlights a sophisticated alternative that leverages high-performance computing environments to achieve complete data sovereignty by running transcription entirely offline within a secure institutional perimeter. We break down the engineering behind this transition, including the use of SLURM job scheduling for unlimited scalability across GPU nodes and the implementation of advanced quality controls to fix common AI hallucinations such as spurious repetitions and accidental language switching. Furthermore, we examine the system's intelligent, multi-tiered approach to personal name masking and speaker diarisation, which ensures participant anonymity and structured dialogue without compromising the semantic integrity of the research data. This episode provides a comprehensive look at how researchers can balance the power of modern AI with the non-negotiable requirements of ethical compliance and long-term scientific sustainability.
+In this episode of Codex Mentis, we look at generative AI in research methods, focusing on a production-ready, open-source workflow for secure speech transcription developed by Dr Pablo Bernabeu. OpenAI’s Whisper models have set a new standard for speech-to-text accuracy. However, consumer cloud interfaces such as ChatGPT or Google Gemini are often incompatible with the demands of academic and clinical research. They cap file sizes, their processing lacks methodological reproducibility, and sending sensitive human data to third-party servers carries significant privacy and GDPR risks. The workflow instead runs entirely offline on high-performance computing systems within a secure institutional perimeter, giving researchers complete data sovereignty. It uses SLURM job scheduling for unlimited scaling across GPU nodes and quality controls that fix common AI hallucinations, such as spurious repetitions and accidental language switching. Its multi-tiered masking of personal names and its speaker diarisation protect participants' anonymity and structure the dialogue without compromising the meaning of the data. The episode shows how researchers can use modern AI while meeting the requirements of ethical compliance and long-term scientific sustainability.
 
 View [sources and related content](/2025/speech-transcription-python).
 
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Beyond the cloud: Reclaiming data sovereignty in speech transcription" loading="lazy" src="https://www.youtube-nocookie.com/embed/pPBhUgQBlBU" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=pPBhUgQBlBU" aria-label="Play video: Beyond the cloud: Reclaiming data sovereignty in speech transcription" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/pPBhUgQBlBU.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles
 
@@ -305,25 +323,15 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-In the high-stakes world of scientific inquiry, methods and findings are inextricable. Yet, issues of reproducibility remain a challenge, especially in experimental linguistics and cognitive science. As the old adage goes, "To err is human", but when creating research materials, adhering to best practices can significantly reduce mistakes and enhance long-term efficiency.
+In science, methods and findings are inseparable. Yet reproducibility remains a challenge, especially in experimental linguistics and cognitive science. To err is human, but in creating research materials, best practices can greatly reduce mistakes and improve long-term efficiency.
 
-In this episode of Codex Mentis, we explore the crucial application of the FAIR Guiding Principles—making materials Findable, Accessible, Interoperable, and Reusable—to the creation of stimuli and experimental workflows.
+In this episode of Codex Mentis, we discuss how the FAIR Guiding Principles, which aim to make materials Findable, Accessible, Interoperable and Reusable, apply to creating stimuli and experimental workflows.
 
-Drawing on research presented by Bernabeu and colleagues, we delve into a complex study on multilingualism using artificial languages, designed specifically to ensure the materials are reproducible, testable, modifiable, and expandable. Unlike many previous artificial language studies that showed low to medium accessibility, this methodology emphasises high standards for scientific data management.
+Bernabeu and colleagues designed the materials of a complex study on multilingualism with artificial languages to be reproducible, testable, modifiable and expandable. Many previous artificial language studies showed low to medium accessibility, whereas this study emphasises high standards of data management.
 
-What you will learn:
+Free, script-based, open-source software such as R and OpenSesame is important for the credibility and reliability of research. A modular workflow based on minimal components in R facilitates expanding the materials to new languages or within the same language set. Tests throughout the preparation, such as checking that all experimental elements appear equally often, prevent blatant disparities and spurious effects.
 
-- The Power of Open Source: We discuss the importance of using free, script-based, open-source software, such as R and OpenSesame, to augment the credibility and reliability of research.
-
-- Modular Frameworks: Discover how creating a modular workflow based on minimal components in R facilitates the expansion of materials to new languages or within the same language set.
-
-- Rigour and Reproducibility: We examine crucial testing steps exerted throughout the preparation workflow—including checking if all experimental elements appear equally often—to prevent blatant disparities and spurious effects.
-
-- Detailed Experimentation: Hear how custom Python code within OpenSesame was implemented to manage complex procedures across multiple sessions, including assigning participant-specific parameters (like mini-language or resting-state order).
-
-- Measuring the Brain: We look at the technical challenge of accurately time-locking electroencephalographic (EEG) measurements. The episode details the custom Python script used in OpenSesame to send triggers to the serial port, enabling precise Event-Related Potential (ERP) recording.
-
-- Generous Documentation: Why detailed documentation, using formats like README.txt that are universally accessible, is essential for allowing collaborators and future researchers (or even your future self) to understand, reproduce, and reuse the materials.
+Custom Python code in OpenSesame managed complex procedures across multiple sessions, including assigning participant-specific parameters such as the mini-language or the resting-state order. Accurately time-locking electroencephalographic (EEG) measurements is a technical challenge, which the code met by sending triggers to the serial port for precise event-related potential (ERP) recording. Finally, detailed documentation, in universally accessible formats such as README.txt, is essential. It allows collaborators and future researchers, or even your future self, to understand, reproduce and reuse the materials.
 
 Adhering to FAIR standards ensures that the investment in research materials facilitates researchers' work beyond the shortest term, contributing to the best use of resources and increasing scientific reliability.
 
@@ -332,10 +340,12 @@ View [sources and related content](/presentation/making-research-materials-finda
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles" loading="lazy" src="https://www.youtube-nocookie.com/embed/NG9G1gQdOEo" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=NG9G1gQdOEo" aria-label="Play video: The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/NG9G1gQdOEo.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Third language learning and morphosyntactic transfer
 
@@ -343,19 +353,21 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-In this episode of Codex Mentis, we unpack why learning a third language is not simply ‘second language learning, but easier’. Third Language Acquisition (L3) forces the brain to juggle two existing linguistic systems, creating a ‘two-blueprint’ problem where prior knowledge can help or hinder in unexpected ways. We explore cross-linguistic influence, including evidence that learners may borrow rules from the ‘wrong’ prior language, and the central idea of cognitive economy: the mind reuses what it already has, even when that reuse carries costs.
+In this episode of Codex Mentis, we explain why learning a third language is not simply ‘second language learning, but easier’. Third Language Acquisition (L3) requires the brain to manage two existing linguistic systems, creating a ‘two-blueprint’ problem where prior knowledge can help or hinder in unexpected ways. We explore cross-linguistic influence, including evidence that learners may borrow rules from the ‘wrong’ prior language. We also discuss cognitive economy, the central idea that the mind reuses what it already has, even at a cost.
 
-We then dig into the field’s main disagreement about how the brain chooses what to transfer: does it copy the overall grammar of the most similar known language, or negotiate feature by feature? To test this, researchers build tightly controlled artificial and semi-artificial languages that sidestep vocabulary learning and focus on grammar. Finally, we look at EEG findings showing that early stages of learning a new grammar rely more on attention and pattern detection than automatic, native-like processing, and we discuss an ongoing longitudinal study asking whether this deliberate processing can shift over time into the brain’s more implicit, automatic signature for grammar.
+The field’s main disagreement concerns how the brain chooses what to transfer. One view holds that it copies the overall grammar of the most similar known language, and another that it negotiates feature by feature. To test this, researchers build tightly controlled artificial and semi-artificial languages that sidestep vocabulary learning and focus on grammar. EEG findings show that early stages of learning a new grammar rely more on attention and pattern detection than on automatic, native-like processing. Finally, an ongoing longitudinal study asks whether this deliberate processing can shift over time into the brain’s more implicit, automatic signature for grammar.
 
 View [sources and related content](/publication/third-language-longitudinal-data-artificial-language-learning-eeg).
 
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Third language learning and morphosyntactic transfer" loading="lazy" src="https://www.youtube-nocookie.com/embed/tcBCMajt16Y" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=tcBCMajt16Y" aria-label="Play video: Third language learning and morphosyntactic transfer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/tcBCMajt16Y.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Behind the curtains: Methods used to investigate conceptual processing
 
@@ -363,23 +375,25 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-How do scientists measure a thought? While the great philosophical questions about the nature of meaning have been debated for centuries, the last few decades have seen the development of a sophisticated scientific toolkit designed to turn these abstract queries into concrete, measurable data. In this episode of Codex Mentis, we go behind the curtains of cognitive science to explore the very methods used to investigate how the human brain processes language and constructs meaning.
+The nature of meaning has been debated for centuries, and in recent decades scientists have developed methods that turn questions about it into measurable data. In this episode of Codex Mentis, we look behind the curtains of cognitive science at the methods used to investigate how the brain processes language and constructs meaning.
 
-Moving from the 'what' to the 'how', this programme offers a detailed review of the modern psycholinguist's toolkit. The journey begins with the foundational behavioural paradigms that capture cognition in milliseconds. Discover the logic behind the Lexical Decision Task, where a simple button press reveals the speed of word recognition, and the Semantic Priming paradigm, which uses subtle manipulations of time to dissociate the mind's automatic reflexes from its controlled, strategic operations.
+We begin with behavioural paradigms that capture cognition in milliseconds. In the lexical decision task, a button press reveals the speed of word recognition. The semantic priming paradigm varies the interval between two words to separate automatic processes from controlled, strategic ones.
 
-From there, the discussion delves into the neuro-cognitive instruments that allow us to eavesdrop on the brain at work. Learn how Electroencephalography (EEG) and its famous N400 component provide a precise electrical timestamp for the brain's "sense-making" effort. Explore how Functional Magnetic Resonance Imaging (fMRI) creates detailed maps of the brain's "semantic system," showing us where meaning is processed. And see how Eye-Tracking in the Visual World Paradigm provides a direct, observable trace of the brain making predictions in real time.
+Electroencephalography (EEG) and its N400 component provide a precise electrical timestamp for the brain's 'sense-making' effort. Functional magnetic resonance imaging (fMRI) produces detailed maps of the brain's 'semantic system'. Eye-tracking in the visual world paradigm provides a direct trace of the brain making predictions in real time.
 
-Finally, the episode demystifies the complex statistical techniques required to analyse this intricate data. We delve into the shift from older statistical methods to modern Linear Mixed-Effects Models, which are designed to handle the inherent variability between people and words. The conversation concludes with a crucial look at the foundations of trustworthy research, examining how scientists determine the sensitivity of their experiments and calculate the required sample sizes to ensure their findings are robust and reproducible. This episode provides a comprehensive guide to the ingenious procedures scientists employ to understand one of the most fundamental aspects of human experience: how we make sense of the world, one word at a time.
+We then discuss the shift from older statistical methods to linear mixed-effects models, which are designed to handle the variability between people and between words. Finally, we examine how scientists determine the sensitivity of their experiments and the sample sizes needed for robust and reproducible findings.
 
 View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Behind the curtains: Methods used to investigate conceptual processing" loading="lazy" src="https://www.youtube-nocookie.com/embed/ftFoNsEbJcM" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=ftFoNsEbJcM" aria-label="Play video: Behind the curtains: Methods used to investigate conceptual processing" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/ftFoNsEbJcM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; The architecture of meaning: Inside the words we use
 
@@ -387,126 +401,157 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
 
 <div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
-What happens in your brain when you understand a simple word? It seems instantaneous, but this seemingly simple act is at the heart of one of the deepest mysteries of the human mind and has sparked one of the longest-running debates in cognitive science.
+Understanding a simple word seems instantaneous, yet how the brain does it has been the subject of one of the longest-running debates in cognitive science.
 
-In this episode of Codex Mentis, we journey deep into the architecture of meaning to explore the battle between two powerful ideas. For decades, scientists were divided. Is your brain a vast, abstract dictionary, processing words like 'kick' by looking up amodal symbols and their connections to other symbols? Or is it a sophisticated simulator, where understanding 'kick' involves partially re-enacting the physical experience in your motor cortex?
+In this episode of Codex Mentis, we look at two ideas that divided scientists for decades. One holds that the brain is a vast, abstract dictionary, processing words such as 'kick' by looking up amodal symbols and their connections to other symbols. The other holds that the brain is a simulator, in which understanding 'kick' involves partially re-enacting the physical experience in the motor cortex.
 
-We begin with a landmark finding—the 'object orientation effect'—that seemed to provide a knockout punch for the simulation theory, only to see this cornerstone of embodied cognition crumble under the immense rigor of a massive, multi-lab replication study involving thousands of participants across 18 languages. This 'failed' replication didn't end the debate; it forced the entire field to evolve, moving beyond simple dichotomies and toward a more nuanced and profound understanding of the mind.
+We begin with a landmark finding, the 'object orientation effect', which seemed to provide decisive evidence for the simulation theory. The effect did not hold up in a large, rigorous multi-lab replication involving thousands of participants across 18 languages. The debate continued after this 'failed' replication, which challenged the field to evolve beyond simple dichotomies towards a more nuanced understanding of the mind.
 
-This episode unpacks the state-of-the-art 'hybrid' model of conceptual processing, which is at the forefront of modern cognitive science. Discover how your brain pragmatically and flexibly uses two complementary systems in a dynamic partnership. The first is a fast, efficient language system that operates on statistical patterns, much like a modern AI, providing a 'shallow' but rapid understanding of a word's context. The second is a slower, more resource-intensive sensorimotor system that provides 'deep' grounding by simulating a word's connection to our lived, bodily experience.
+The current 'hybrid' model of conceptual processing holds that the brain flexibly uses two complementary systems. The first is a fast, efficient language system that operates on statistical patterns, much like a modern AI, providing a 'shallow' understanding of a word's context. The second is a slower, more resource-intensive sensorimotor system that provides 'deep' grounding by simulating a word's connection to bodily experience.
 
-The episode delves into the groundbreaking research from Pablo Bernabeu's 2022 thesis, which reveals that the interplay between these two systems is not fixed but constantly adapts based on three critical levels:
+Pablo Bernabeu's 2022 thesis shows that the interplay between these systems adapts at three levels. At the task level, the brain deploys simulation especially when a task demands deep semantic processing, and less so in shallower tasks. At the word level, concrete concepts such as 'hammer' are thought to rely more heavily on sensorimotor simulation than abstract concepts such as 'justice'. At the individual level, we discuss the 'task-relevance advantage'. This finding suggests that a larger vocabulary goes with the ability to focus flexibly on the information most relevant to the job at hand.
 
-1. The task: The brain strategically deploys simulation only when a task demands deep semantic processing, conserving cognitive energy for shallower tasks.
+We also discuss the 'replication crisis' and the high statistical power needed to detect these subtle effects reliably, which often requires over 1,000 participants for a single experiment. This is why the science of the mind needs large, collaborative efforts.
 
-2. The word: Concrete concepts like 'hammer' rely more heavily on sensorimotor simulation than abstract concepts like 'justice'.
+The recent rise of Large Language Models (LLMs) provides a test case for these theories. Finally, research on interoception, our sense of the body's internal state, is expanding the definition of embodiment to help explain abstract concepts such as 'anxiety' or 'hope'.
 
-3. The individual: We explore the fascinating 'task-relevance advantage,' a consistent finding that a larger vocabulary isn't just about knowing more words, but about possessing the cognitive finesse to flexibly and efficiently deploy the right mental system for the job at hand.
-
-We also pull back the curtain on the science itself, discussing the 'replication crisis' and the immense statistical power needed to reliably detect these subtle cognitive effects—often requiring over 1,000 participants for a single experiment. This methodological deep dive reveals why the science of the mind requires massive, collaborative efforts to move forward.
-
-Finally, we look to the future, exploring how the recent explosion of Large Language Models (LLMs) provides a fascinating test case for these theories, and how new frontiers like interoception—our sense of our body's internal state—are expanding the very definition of embodiment to help explain our grasp of abstract concepts like 'anxiety' or 'hope'.
-
-This is a comprehensive exploration of the intricate, context-dependent dance between language and body that creates meaning in every moment. It will fundamentally change the way you think about the words you use every day.
+Throughout, the episode presents meaning as the product of a context-dependent interplay between language and the body.
 
 View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 </div>
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: The architecture of meaning: Inside the words we use" loading="lazy" src="https://www.youtube-nocookie.com/embed/Uii-4ybSmKM" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=Uii-4ybSmKM" aria-label="Play video: The architecture of meaning: Inside the words we use" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/Uii-4ybSmKM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Segmentation of ERPs involving several markers and time adjustments in BrainVision Analyzer
 
 This live demonstration guides you through the process of segmenting event-related potentials (ERPs) in BrainVision Analyzer. The events of interest are represented by several markers, requiring some thought to time-lock each segmentation to the event onset.
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Segmentation of ERPs involving several markers and time adjustments in BrainVision Analyzer" loading="lazy" src="https://www.youtube-nocookie.com/embed/QXOpa-uOBVc" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=QXOpa-uOBVc" aria-label="Play video: Segmentation of ERPs involving several markers and time adjustments in BrainVision Analyzer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/QXOpa-uOBVc.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Visualising EEG effects with topographic mapping in BrainVision Analyzer
 
 This tutorial walks through the key steps: creating grand averages across participants, computing difference waves between experimental conditions, selecting appropriate map types, and defining time windows for visualisation.
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Visualising EEG effects with topographic mapping in BrainVision Analyzer" loading="lazy" src="https://www.youtube-nocookie.com/embed/FI9FO7oJj_o" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=FI9FO7oJj_o" aria-label="Play video: Visualising EEG effects with topographic mapping in BrainVision Analyzer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/FI9FO7oJj_o.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Naming results files exported from Gorilla Experiment Builder
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Naming results files exported from Gorilla Experiment Builder" loading="lazy" src="https://www.youtube-nocookie.com/embed/nVidNO8xcxE" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=nVidNO8xcxE" aria-label="Play video: Naming results files exported from Gorilla Experiment Builder" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/nVidNO8xcxE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2024 ·</span>&nbsp; [Reducing the impedance in electroencephalography using a blunt needle, electrolyte gel and wiggling](/2024/lowering-impedance-in-electroencephalography-using-a-blunt-needle-electrolyte-gel-and-wiggling)
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Reducing the impedance in electroencephalography using a blunt needle, electrolyte gel and wiggling" loading="lazy" src="https://www.youtube-nocookie.com/embed/4KLtp-WnOOo" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=4KLtp-WnOOo" aria-label="Play video: Reducing the impedance in electroencephalography using a blunt needle, electrolyte gel and wiggling" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/4KLtp-WnOOo.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2024 ·</span>&nbsp; [Briefing participants to prevent muscle artifacts in electroencephalography sessions](/2024/preventing-muscle-artifacts-in-electroencephalography-sessions)
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Briefing participants to prevent muscle artifacts in electroencephalography sessions" loading="lazy" src="https://www.youtube-nocookie.com/embed/9Mbv6bUZlqY" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=9Mbv6bUZlqY" aria-label="Play video: Briefing participants to prevent muscle artifacts in electroencephalography sessions" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/9Mbv6bUZlqY.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2021 ·</span>&nbsp; [Linguistic and embodied systems in conceptual processing: Variation across individuals and items](/presentation/linguistic-and-embodied-systems-in-conceptual-processing-variation-across-individuals-and-items)
 
-<div class="multimedia-thumbnail" style="margin-top: 10px;">
-<a href='https://www.youtube.com/watch?v=y2bopgYWYvE&ab_channel=LancasterPsychology'>
-<img src='/presentation/linguistic-and-embodied-systems-in-conceptual-processing-variation-across-individuals-and-items/img/thumbnail.png' alt="Video thumbnail: talk title slide and presenter webcam for Pablo Bernabeu's 2021 Lancaster University presentation"></a>
+<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<a class="video-placeholder video-placeholder-external" href="https://www.youtube.com/watch?v=y2bopgYWYvE" aria-label="Watch on YouTube: Linguistic and embodied systems in conceptual processing: Variation across individuals and items" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/y2bopgYWYvE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
-<div style = 'padding-bottom: 3.5%;'></div>
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; [Reproducibilidad en torno a una aplicación web](/presentation/2020-10-08-reproducibilidad-en-torno-a-una-aplicacion-web)
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Reproducibilidad en torno a una aplicación web" loading="lazy" src="https://www.youtube-nocookie.com/embed/1njLOAWqLPM" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=1njLOAWqLPM" aria-label="Play video: Reproducibilidad en torno a una aplicación web" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/1njLOAWqLPM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
-### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Workshop on <i class="fa-brands fa-r-project" aria-label="R"></i>&nbsp;Markdown, dashboards and Binder (see [programme and materials](https://github.com/pablobernabeu/CarpentryCon-2020-workshop-Open-Data-Reproducibility))
+</div>
+
+<div class="multimedia-entry bg-alt">
+
+### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Workshop on <i class="fa-brands fa-r-project" role="img" aria-label="R"></i>&nbsp;Markdown, dashboards and Binder (see [programme and materials](https://github.com/pablobernabeu/CarpentryCon-2020-workshop-Open-Data-Reproducibility))
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Workshop on R Markdown, dashboards and Binder" loading="lazy" src="https://www.youtube-nocookie.com/embed/wZsPD7CgJC0" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=wZsPD7CgJC0" aria-label="Play video: Workshop on R Markdown, dashboards and Binder" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/wZsPD7CgJC0.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Personal profile and experience at Lancaster University Department of Psychology
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Personal profile and experience at Lancaster University Department of Psychology" loading="lazy" src="https://www.youtube-nocookie.com/embed/ZEoan5tWqFg" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=ZEoan5tWqFg" aria-label="Play video: Personal profile and experience at Lancaster University Department of Psychology" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/ZEoan5tWqFg.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Embedding open research and reproducibility in the UG and PGT curricula
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Embedding open research and reproducibility in the UG and PGT curricula" loading="lazy" src="https://www.youtube-nocookie.com/embed/vzkDBZ1qWfY" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=vzkDBZ1qWfY" aria-label="Play video: Embedding open research and reproducibility in the UG and PGT curricula" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/vzkDBZ1qWfY.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2019 ·</span>&nbsp; Part of application for [Gorilla Grant](#funding-awards)
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Part of application for Gorilla Grant" loading="lazy" src="https://www.youtube-nocookie.com/embed/DTHFuC0Lw0Y" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=DTHFuC0Lw0Y" aria-label="Play video: Part of application for Gorilla Grant" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/DTHFuC0Lw0Y.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry bg-alt">
 
 ### <span style='color:grey; font-size:70%;'>2019 ·</span>&nbsp; Part of application for [Software Sustainability Institute Fellowship](#funding-awards)
 
 <div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
-<iframe title="Video: Part of application for Software Sustainability Institute Fellowship" loading="lazy" src="https://www.youtube-nocookie.com/embed/F-MQ8BYwLn4" frameborder="0" allowfullscreen
-style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
+<a class="video-placeholder" href="https://www.youtube.com/watch?v=F-MQ8BYwLn4" aria-label="Play video: Part of application for Software Sustainability Institute Fellowship" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/F-MQ8BYwLn4.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></a>
 </div>
+
+</div>
+
+<div class="multimedia-entry">
 
 ### <span style='color:grey; font-size:70%;'>2019 ·</span>&nbsp; Demonstration of procedure for bundled PSA Studies [002](/publication/investigating-object-orientation-effects-across-18-languages/) and [003](/publication/multi-region-investigation-of-man-as-default-in-attitudes/)
 
@@ -520,3 +565,5 @@ style = "position:absolute; top:0; left:0; width:95%; height:95%;"></iframe>
     allowfullscreen
     webkitallowfullscreen>
 </iframe>
+
+</div>

@@ -1,10 +1,11 @@
 ---
 abstract: "Mental simulation theories of language comprehension propose that people automatically create mental representations of objects mentioned in sentences. Mental representation is often measured with the sentence-picture verification task, wherein participants first read a sentence that implies the object property (i.e., shape and orientation). Participants then respond to an image of an object by indicating whether it was an object from the sentence or not. Previous studies have shown matching advantages for shape, but findings concerning object orientation have not been robust across languages. This registered report investigated the match advantage of object orientation across 18 languages in nearly 4,000 participants. The preregistered analysis revealed no compelling evidence for a match advantage for orientation across languages. Additionally, the match advantage was not predicted by mental rotation scores. In light of these findings, we discuss the implications for current theory and methodology surrounding mental simulation."
+lay_summary: "Some theories hold that readers mentally picture the objects a sentence describes, including their orientation. Earlier studies found faster recognition of a pictured object whose orientation matched the sentence, though not in every language. Nearly 4,000 participants from 50 laboratories, across 18 languages, read sentences such as 'The librarian put the book back on the shelf'. They then judged quickly whether a pictured object, upright or lying flat, had been mentioned. Analyses registered in advance found no compelling evidence of the effect overall, nor in English or Chinese, where it had been reported before. German laboratories showed the effect in only one of two analyses, and the single Hungarian and Serbian laboratories showed the reverse. Mental rotation, measured in a second task as the extra time needed to compare two pictures turned different ways, did not predict the effect. The authors argue that the results cast doubt on a general effect across languages and that theories of mental simulation need refining."
 aliases:
   - /publication/chen-etal-inprep/
 authors:
-  - "Chen, S.-C., Buchanan, E. M., Kekecs, Z., Miller, J. K., Szabelska, A., Aczel, B., **Bernabeu, P.**, Forscher, P. S., Szuts, A., Vally, D. Z., Al-Hoorie, A. H., Helmy, M., da Silva, C. S. A., da Silva, L. O., de Moraes, Y. L., Hsu, R. M. C. S., Mafra, A. L., Valentova, J. V., Varella, M. A. C., … Chartier, C. R."
-date: "2025-10-01"
+  - "Chen, S.-C., Buchanan, E. M., Kekecs, Z., Miller, J. K., Szabelska, A., Aczel, B., **Bernabeu, P.**, Forscher, P., Szuts, A., Vally, Z., Al-Hoorie, A. H., Helmy, M., da Silva, C. S. A., da Silva, L. O., de Moraes, Y. L., Hsu, R. M. C. S., Mafra, A. L., Valentova, J. V., Varella, M. A. C., … Chartier, C. R."
+date: "2025-10-22"
 diagram: true
 categories:
   - conceptual processing
@@ -51,19 +52,8 @@ url_video: "https://osf.io/h36wr"
 links:
   - name: 'Stage 1 Registered Report'
     url: https://osf.io/preprints/psyarxiv/t2pjv_v1
-  - name: '<i class="fa-solid fa-lock-open"></i>&nbsp;View-only full text'
-    url: https://rdcu.be/eNjUA
 ---
 
-
-
-<a href='https://rdcu.be/eNjUA'>
-<button style = "background-color: white; color: black; border: 2px solid #DF2E2E; border-radius: 12px;">
-<h3 style = "margin-top: 6px !important; margin-bottom: 6px !important; margin-left: 8px !important; margin-right: 8px !important;">
-<i class="fa-solid fa-lock-open" style="color: #3f8344ff;"></i>&nbsp;<b>View-only</b> full text </h3></button>
-</a>
-
-<div style='margin-top:6%;'></div>
 
 
 ### Study at a glance
@@ -103,7 +93,11 @@ graph TD
 
 <div style='margin-top:3%;'></div>
 
-## Related podcasts
+### Reference
+
+Chen, S.-C., Buchanan, E. M., Kekecs, Z., Miller, J. K., Szabelska, A., Aczel, B., Bernabeu, P., Forscher, P., Szuts, A., Vally, Z., Al-Hoorie, A. H., Helmy, M., da Silva, C. S. A., da Silva, L. O., de Moraes, Y. L., Hsu, R. M. C. S., Mafra, A. L., Valentova, J. V., Varella, M. A. C., … Chartier, C. R. (2025). Investigating object orientation effects across 18 languages. _Current Psychology, 44_(24), 19148–19174. https://doi.org/10.1007/s12144-025-08304-x
+
+### Related podcasts
 
 <i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span>
 
@@ -112,9 +106,3 @@ graph TD
 <iframe title="Podcast episode: Behind the curtains: Methods used to investigate conceptual processing" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" frameborder="0" height="175" style="width:100%;max-width:720px;overflow:hidden;border-radius:10px;" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" src="https://embed.podcasts.apple.com/us/podcast/behind-the-curtains-methods-used-to-investigate/id1837010092?i=1000725594999"></iframe>
 
 <div style='margin-top:3%;'></div>
-
-
-## Reference
-
-Chen, S.-C., Buchanan, E. M., Kekecs, Z., Miller, J. K., Szabelska, A., Aczel, B., Bernabeu, P., Forscher, P. S., Szuts, A., Vally, D. Z., Al-Hoorie, A. H., Helmy, M., Silva, C. S. A. da, Silva, L. O. da, Moraes, Y. L. de, Hsu, R. M. C. S., Mafra, A. L., Valentova, J. V., Varella, M. A. C., … Chartier, C. R. (2025). Investigating object orientation effects across 18 languages. _Current Psychology_. https://doi.org/10.1007/s12144-025-08304-x
-

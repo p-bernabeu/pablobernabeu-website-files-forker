@@ -7,6 +7,18 @@
 (function () {
   'use strict';
 
+  // Crossref's polite pool asks for a contact address, which a browser script
+  // can send only as a mailto parameter. It comes from the site parameter
+  // crossref_mailto, through the script tag.
+  var crossrefContact = (function () {
+    var script = document.currentScript;
+    var address = script && script.getAttribute('data-crossref-mailto');
+    return address ? 'mailto=' + encodeURIComponent(address) : '';
+  })();
+  function crossrefApi(url) {
+    return crossrefContact ? url + (url.indexOf('?') < 0 ? '?' : '&') + crossrefContact : url;
+  }
+
   // Shared CrossRef cache (session-scoped)
   var crossrefCache = {};
   try {
@@ -2388,12 +2400,10 @@
       oaXhr.send();
     }
 
-    var url = 'https://api.crossref.org/works/' + encodeURIComponent(doi);
+    var url = crossrefApi('https://api.crossref.org/works/' + encodeURIComponent(doi));
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Accept', 'application/json');
-    // Polite pool: identified requests get higher rate limits from CrossRef
-    xhr.setRequestHeader('User-Agent', 'RelatedRefs/1.0 (mailto:p.bernabeu@lancaster.ac.uk)');
     xhr.timeout = 20000;
 
     xhr.onload = function () {
@@ -2427,7 +2437,7 @@
    *  then data.crossref.org content negotiation, then builds BibTeX from
    *  CrossRef JSON metadata as a last resort. */
   function fetchBibTeX(doi, callback) {
-    var crossrefUrl = 'https://api.crossref.org/works/' + encodeURIComponent(doi) + '/transform/application/x-bibtex';
+    var crossrefUrl = crossrefApi('https://api.crossref.org/works/' + encodeURIComponent(doi) + '/transform/application/x-bibtex');
     var xhr = new XMLHttpRequest();
     xhr.open('GET', crossrefUrl, true);
     xhr.timeout = 15000;
@@ -2465,7 +2475,7 @@
   /** Build a BibTeX entry from CrossRef JSON metadata.
    *  This handles DOIs where neither transform endpoint returns BibTeX. */
   function buildBibTeXFromJSON(doi, callback) {
-    var url = 'https://api.crossref.org/works/' + encodeURIComponent(doi);
+    var url = crossrefApi('https://api.crossref.org/works/' + encodeURIComponent(doi));
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
     xhr.setRequestHeader('Accept', 'application/json');
