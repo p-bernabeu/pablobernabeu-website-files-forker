@@ -1391,6 +1391,13 @@
       e.preventDefault();
       let filename = $(this).attr("data-filename");
       let modal = $("#modal");
+      const apa = this.nextElementSibling;
+      const hasApa = !!(apa && apa.matches("template.cite-apa"));
+      const apaText = modal.find(".cite-apa-text")[0];
+      apaText.innerHTML = hasApa ? apa.innerHTML : "";
+      modal.find(".cite-apa-block, .js-copy-apa").prop("hidden", !hasApa);
+      modal.find(".js-copy-cite-label").text(hasApa ? "Copy BibTeX" : "Copy");
+      $("#modal-status").text("");
       modal
         .find(".modal-body code")
         .load(filename, function (response, status, xhr) {
@@ -1398,6 +1405,9 @@
             let msg = "Error: ";
             $("#modal-error").html(msg + xhr.status + " " + xhr.statusText);
           } else {
+            // The file starts with a blank line, which opened the block with one.
+            const code = modal.find(".modal-body code")[0];
+            code.textContent = code.textContent.trim();
             $(".js-download-cite").attr("href", filename);
           }
         });
@@ -1451,22 +1461,46 @@
       }
     });
 
-    // Copy citation text on 'Copy' click.
+    // The dialog's Copy buttons put plain text on the clipboard: the BibTeX, or the
+    // APA reference with its DOI written out. The button says 'Copied!' for a moment,
+    // as in the related references, and a status line tells screen readers.
+    function copyCitationText(button, text, what) {
+      const done = () => {
+        const label = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        $("#modal-status").text(what + " copied to the clipboard");
+        setTimeout(() => {
+          button.innerHTML = label;
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, () => {});
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (err) {
+        /* The text stays in the dialog to be selected by hand. */
+      }
+      area.remove();
+    }
+
     $(".js-copy-cite").click(function (e) {
       e.preventDefault();
-      // Get selection.
-      let range = document.createRange();
-      let code_node = document.querySelector("#modal .modal-body");
-      range.selectNode(code_node);
-      window.getSelection().addRange(range);
-      try {
-        // Execute the copy command.
-        document.execCommand("copy");
-      } catch (e) {
-        console.log("Error: citation copy failed.");
-      }
-      // Remove selection.
-      window.getSelection().removeRange(range);
+      const code = document.querySelector("#modal .modal-body code");
+      copyCitationText(this, code.textContent.trim(), "BibTeX");
+    });
+
+    $(".js-copy-apa").click(function (e) {
+      e.preventDefault();
+      const text = document.querySelector("#modal .cite-apa-text").textContent;
+      copyCitationText(this, text.replace(/\s+/g, " ").trim(), "APA reference");
     });
 
     // Initialise Google Maps if necessary.
@@ -1957,38 +1991,45 @@
     }
   });
 
-  document.addEventListener("click", function (event) {
-    if (event.target.classList.contains("toggle-script")) {
-      let container = event.target.closest(".script-container");
-      let scriptWrapper = container.querySelector(".script-wrapper");
-      let existingEmbed = scriptWrapper.querySelector(".toggle-github-embed");
-      let scriptSrc = container.dataset.src;
-
-      if (existingEmbed) {
-        // Remove existing embed
-        existingEmbed.remove();
-        event.target.textContent = "Show script";
-        console.log("Script removed");
-      } else {
-        // Create and insert a new embed
-        let embedContainer = document.createElement("div");
-        embedContainer.className = "toggle-github-embed";
-
-        let newScript = document.createElement("script");
-        newScript.src = scriptSrc;
-
-        embedContainer.appendChild(newScript);
-        scriptWrapper.appendChild(embedContainer);
-
-        event.target.textContent = "Hide script";
-        console.log("Script added");
-      }
-    }
+  // A 'Show script' button (on the gesture-processing post) loads a file from
+  // GitHub into the page through emgithub on its first press, and shows or hides it
+  // after that, so the file is fetched once. aria-expanded tells screen readers
+  // which state the button is in.
+  document.querySelectorAll(".script-container .toggle-script").forEach((button, i) => {
+    const wrapper = button.closest(".script-container").querySelector(".script-wrapper");
+    if (!wrapper) return;
+    if (!wrapper.id) wrapper.id = "script-wrapper-" + (i + 1);
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", wrapper.id);
   });
 
-  // Fold code chunks. Chunks start open, unless the post opts into starting them
-  // closed with `code_folding: hide` in its front matter, which layouts/post/single.html
-  // exposes as data-code-folding="hide" on the post body.
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(".toggle-script");
+    if (!button) return;
+    const container = button.closest(".script-container");
+    const wrapper = container && container.querySelector(".script-wrapper");
+    if (!wrapper) return;
+    const open = button.getAttribute("aria-expanded") !== "true";
+    let embed = wrapper.querySelector(".toggle-github-embed");
+    if (open && !embed) {
+      embed = document.createElement("div");
+      embed.className = "toggle-github-embed";
+      const script = document.createElement("script");
+      script.src = container.dataset.src;
+      embed.appendChild(script);
+      wrapper.appendChild(embed);
+    }
+    if (embed) embed.hidden = !open;
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+    button.textContent = open ? "Hide script" : "Show script";
+  });
+
+  // Fold code chunks. Chunks start open, unless the post or software page opts into
+  // starting them closed with `code_folding: hide` in its front matter, which its
+  // layout exposes as data-code-folding="hide" on the body. A chunk of more than 80
+  // lines starts closed on any page: open, it would fill several screens, and its
+  // 'Expand' line and the 'Show all code' button are one press away.
 
   const codeChunks = [];
 
@@ -2060,14 +2101,15 @@
       const d = document.createElement("details");
       const summary = document.createElement("summary");
 
-      d.open = !el.closest('[data-code-folding="hide"]');
+      const pre = el.tagName === "CODE" ? el.parentNode : el;
+      const lines = pre.textContent.replace(/\n$/, "").split("\n").length;
+      d.open = !el.closest('[data-code-folding="hide"]') && lines <= 80;
       styleCodeFoldSummary(summary, d.open);
 
       d.addEventListener("toggle", () => {
         styleCodeFoldSummary(summary, d.open);
       });
 
-      const pre = el.tagName === "CODE" ? el.parentNode : el;
       d.appendChild(summary);
       pre.before(d);
       d.append(pre);
@@ -2090,15 +2132,32 @@
       }
     });
 
+  // The output of sessionInfo() ends several posts, where it records the versions of
+  // R and its packages for anyone repeating the analysis. It is folded behind a line
+  // naming it, in the look of the Contents list, so that it no longer takes a screen
+  // or two before the end of the post. The print handler below opens it.
+  document.querySelectorAll('.article-style pre[data-chunk="output"]').forEach((pre) => {
+    const version = /^R version (\S+)/.exec(pre.textContent.trim());
+    if (!version) return;
+    const d = document.createElement("details");
+    d.className = "session-info";
+    const summary = document.createElement("summary");
+    summary.textContent = "R session information (R " + version[1] + ")";
+    d.appendChild(summary);
+    pre.before(d);
+    d.append(pre);
+  });
+
   // A post with two or more code chunks gets one button, just before the first of
   // them, that opens or closes them all. Its label says what a press will do: "Show
   // all code" while any chunk is closed, and "Hide all code" once none is. A chunk
   // fires "toggle" however it opens or closes, whether from its own summary, from
   // this button, from the print handler below or from a script in the post itself,
   // so the label is worked out afresh on every toggle rather than tracked. A chunk
-  // here is a <details> made above that still holds its <pre>. layouts/post/single.html
-  // writes data-code-folding on every post body and on nothing else, which keeps the
-  // button to posts. The wrapper takes no height (custom.scss), so nothing moves.
+  // here is a <details> made above that still holds its <pre>. The post and software
+  // layouts write data-code-folding on every body and nothing else does, which keeps
+  // the button to those pages. The wrapper takes no height (custom.scss), so nothing
+  // moves.
   //
   // Some posts hold a long listing in a fixed-height box that scrolls on its own, and
   // a first chunk inside one would take the button with it, as though it belonged to
@@ -2142,11 +2201,12 @@
     anchor.before(wrapper);
   });
 
-  // Printing. Folded code chunks print open, and the page prints in the light theme,
-  // because the dark theme's pale text would be close to invisible on paper, where
-  // browsers leave out backgrounds by default. renderThemeVariation(_, true) switches
-  // without the fade and without storing a choice, and the pre-paint script in
-  // custom_head.html also marks <html> as dark, so that is undone and put back too.
+  // Printing. Folded code chunks and other folds (details.fold) print open, and the
+  // page prints in the light theme, because the dark theme's pale text would be close
+  // to invisible on paper, where browsers leave out backgrounds by default.
+  // renderThemeVariation(_, true) switches without the fade and without storing a
+  // choice, and the pre-paint script in custom_head.html also marks <html> as dark,
+  // so that is undone and put back too.
   // Links fade their colour over 0.6s, and a print taken at the switch caught them
   // still pale, so .is-printing suspends every transition until the page is back.
   let restoreAfterPrint = null;
@@ -2154,8 +2214,8 @@
   window.addEventListener("beforeprint", function () {
     if (restoreAfterPrint) return;
     const folded = Array.prototype.filter.call(
-      document.querySelectorAll(".article-style details:not([open])"),
-      function (d) { return d.querySelector(":scope > pre"); }
+      document.querySelectorAll(".article-style details:not([open]), details.fold:not([open])"),
+      function (d) { return d.classList.contains("fold") || d.querySelector(":scope > pre"); }
     );
     folded.forEach(function (d) { d.open = true; });
 
@@ -2278,6 +2338,59 @@
     }
   );
 
+  // A video or slide deck is a link showing a picture kept on this site until it
+  // is pressed: the home page's videos, and those media-facades.html writes on other
+  // pages. Pressing it, by click or with Enter, puts the player in its place, with
+  // the link's size and margins. A click meant to open a new tab or window is left to
+  // the browser, and the Lancaster talk, whose channel does not allow it to be
+  // embedded, stays a link. On the home page the video's entry then returns to one
+  // column (.is-playing), so the player plays at full width.
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest("a.video-placeholder:not(.video-placeholder-external)");
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    let src = link.getAttribute("data-embed");
+    if (!src) {
+      const id = new URL(link.href).searchParams.get("v");
+      if (!id) return;
+      src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1";
+    }
+    event.preventDefault();
+    const player = document.createElement("iframe");
+    player.src = src;
+    player.title = (link.getAttribute("aria-label") || "Play video: YouTube")
+      .replace(/^Play video: /, "Video: ")
+      .replace(/^View slides: /, "Slides: ");
+    player.style.cssText = link.style.cssText;
+    player.style.display = window.getComputedStyle(link).display;
+    if (!link.classList.contains("slides-placeholder")) player.style.border = "0";
+    player.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+    player.setAttribute("allowfullscreen", "");
+    player.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    const entry = link.closest(".multimedia-entry");
+    if (entry) entry.classList.add("is-playing");
+    link.replaceWith(player);
+    player.focus();
+  });
+
+  // A podcast episode is a link until pressed (media-facades.html); pressing it,
+  // by click or with Enter, puts Apple's player in its place. A click meant to
+  // open a new tab or window is left to the browser.
+  $(document).on("click", "a.podcast-placeholder", function (e) {
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const player = document.createElement("iframe");
+    player.src = this.href.replace("https://podcasts.apple.com/", "https://embed.podcasts.apple.com/");
+    player.title = "Podcast episode: " + this.getAttribute("data-title");
+    player.height = "175";
+    player.className = "podcast-player";
+    player.setAttribute("allow", "autoplay *; encrypted-media *; fullscreen *; clipboard-write");
+    player.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
+    this.replaceWith(player);
+    player.focus();
+  });
+
   // The keyboard's way in: expanding removes the button, so focus moves on to the
   // "View complete content" link that takes its place.
   $(document).on("click", ".home-abstract-expand", function () {
@@ -2366,9 +2479,55 @@
 
       // Mark as expanded
       $summary.addClass("is-expanded");
-
-      console.log("Multimedia summary expanded! Height:", fullHeight + "px");
     });
+
+    // A collapsed podcast summary shows its first lines only, yet the links in the
+    // rest of it would still take Tab presses, landing out of sight. While it is
+    // collapsed they leave the tab order, and a button after it, hidden until it
+    // has keyboard focus as on the home page's other summaries, expands it and
+    // moves focus to its start. Whatever expands or collapses a summary (a click,
+    // the button or the 'Expand all' button above the list) only switches
+    // .is-expanded, and the observer keeps the links and the button in step.
+    const multimediaSummaries = document.querySelectorAll(".multimedia-summary");
+
+    function syncMultimediaSummary(summary) {
+      const collapsed = !summary.classList.contains("is-expanded") &&
+        summary.scrollHeight > summary.clientHeight + 2;
+      summary.querySelectorAll("a[href]").forEach(function (link) {
+        if (collapsed) {
+          link.setAttribute("tabindex", "-1");
+        } else {
+          link.removeAttribute("tabindex");
+        }
+      });
+      const next = summary.nextElementSibling;
+      const button = next && next.classList.contains("multimedia-summary-expand") ? next : null;
+      if (collapsed && !button) {
+        const expand = document.createElement("button");
+        expand.type = "button";
+        expand.className = "multimedia-summary-expand sr-only sr-only-focusable";
+        expand.textContent = "Expand summary";
+        summary.after(expand);
+      } else if (!collapsed && button) {
+        button.remove();
+      }
+    }
+
+    if (multimediaSummaries.length) {
+      multimediaSummaries.forEach(syncMultimediaSummary);
+      const summaryObserver = new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) { syncMultimediaSummary(m.target); });
+      });
+      multimediaSummaries.forEach(function (summary) {
+        summaryObserver.observe(summary, { attributes: true, attributeFilter: ["class"] });
+      });
+      $(document).on("click", ".multimedia-summary-expand", function () {
+        const summary = this.previousElementSibling;
+        $(summary).trigger("click");
+        summary.setAttribute("tabindex", "-1");
+        summary.focus();
+      });
+    }
 
     console.log("Collapsible functionality ready");
   });

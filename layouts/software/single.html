@@ -5,10 +5,8 @@
 
   <div class="article-container">
     {{/* The same panel as a post's abstract, so the two page types read alike. The
-         wrapper is the only styling hook, and the publication and presentation
-         layouts have no wrapper, so their abstracts are untouched. The paragraph
-         keeps .pub-abstract for the link colours custom.scss gives it in the dark
-         theme. */}}
+         paragraph keeps .pub-abstract for the link colours custom.scss gives it in
+         the dark theme. */}}
     {{ with .Params.abstract }}
     {{/* The panel in custom.scss carries the meaning the heading used to, so the
          heading is hidden rather than deleted. Seven of the twelve software pages
@@ -23,9 +21,9 @@
     </section>
     {{ end }}
 
-    <div class="article-style">{{ .Content }}{{ partial "related-references.html" . }}</div>
-
-    {{ partial "package-docs-links" . }}
+    {{/* Code folding and the Contents list work as on a post (see
+         layouts/post/single.html). */}}
+    <div class="article-style" data-code-folding="{{ if eq (lower (printf "%v" .Params.code_folding)) "hide" }}hide{{ else }}show{{ end }}"{{ if partial "contents-flag.html" .Content }} data-contents{{ end }}>{{ partial "media-facades.html" .Content }}{{ partial "related-references.html" . }}</div>
 
     {{ partial "page_footer" . }}
   </div>

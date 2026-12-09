@@ -14,7 +14,8 @@
          there. */}}
     <section class="article-abstract mb-4" aria-labelledby="article-abstract-heading">
       <h2 id="article-abstract-heading" class="sr-only">{{ i18n "abstract" }}</h2>
-      <p>{{ . | markdownify }}</p>
+      {{/* An abstract of several paragraphs comes out of markdownify in <p>s. */}}
+      {{ $a := . | markdownify }}{{ if in (string $a) "</p>" }}{{ $a }}{{ else }}<p>{{ $a }}</p>{{ end }}
     </section>
     {{ end }}
 
@@ -25,20 +26,19 @@
          the mark of a post body, where two or more chunks earn a control that opens or
          closes them all.
 
-         A post with four sections or more opens with a folded list of them, which
-         static/js/section-links.js builds. data-contents asks for that list, and
-         custom.scss holds the room its folded line takes, so that the text does not
-         move down when the list arrives. This counts every h2 in the content. The
-         script counts again without the headings it leaves out, and gives the room
-         back if fewer than four remain. */}}
-    {{ $sections := len (findRE `<h2[\s>]` .Content) }}
+         A long post opens with a folded list of its sections (see
+         contents-flag.html for which posts). */}}
     {{/* kableExtra adds kePrint.js to every post with one of its tables. The script
          calls jQuery the moment it loads, which in the post body is before the theme
          loads jQuery, so it only ever threw "$ is not defined". Its one purpose is to
          start Bootstrap tooltips and popovers, which this site does not run (see
          custom_js.html), so the tag is dropped here, where a re-knit cannot restore it. */}}
-    <div class="article-style" data-code-folding="{{ if eq (lower (printf "%v" .Params.code_folding)) "hide" }}hide{{ else }}show{{ end }}"{{ if ge $sections 4 }} data-contents{{ end }}>
-      {{ .Content | replaceRE `<script src="[^"]*/kePrint/kePrint\.js"></script>\s*` "" | safeHTML }}
+    <div class="article-style" data-code-folding="{{ if eq (lower (printf "%v" .Params.code_folding)) "hide" }}hide{{ else }}show{{ end }}"{{ if partial "contents-flag.html" .Content }} data-contents{{ end }}>
+      {{/* A post that only points elsewhere, through external_link, has an empty
+           body, and shows its summary there, so the page says what the linked piece
+           is about. */}}
+      {{ if and .Params.external_link (eq (trim (string .Content) " \t\r\n") "") }}{{ with .Params.summary }}<p>{{ . | markdownify }}</p>{{ end }}{{ end }}
+      {{ partial "media-facades.html" (.Content | replaceRE `<script src="[^"]*/kePrint/kePrint\.js"></script>\s*` "") }}
     </div>
 
     {{/* A post knitted from R Markdown ends with a link to its source. blogdown writes

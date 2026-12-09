@@ -11,13 +11,16 @@ authors:
 date: '2026-09-01'
 apa_captions: true
 slug: depictr
-publication: 'Version 0.3.0 [Computer software]. Comprehensive R Archive Network (CRAN) and PyPI'
+publication: 'Comprehensive R Archive Network (CRAN) and PyPI'
 doi: 10.32614/CRAN.package.depictr
+doi_group: R
 citations:
   - label: 'Citation (CRAN)'
     file: cite-cran.bib
+    group: R
   - label: 'Citation (PyPI)'
     file: cite-pypi.bib
+    group: Python
 categories:
   - software
 tags:
@@ -32,24 +35,38 @@ summary: 'A consistent, accessible visual language for statistical analysis in R
 featured: no
 open_materials: true
 url_code: https://github.com/pablobernabeu/depictr
+code_group: R
 links:
   - name: R documentation
     url: https://pablobernabeu.github.io/depictr/
+    group: R
+    short: Documentation
+    list: false
   - name: Python documentation
     url: https://pablobernabeu.github.io/depictr-py/
+    group: Python
+    short: Documentation
+    list: false
   - name: Python app guide
     url: https://pablobernabeu.github.io/depictr-py/app/
+    group: Python
+    short: App guide
+    list: false
   - name: CRAN
     url: https://CRAN.R-project.org/package=depictr
+    group: R
+    list: false
   - name: PyPI
     url: https://pypi.org/project/depictr/
+    group: Python
+    list: false
+  - name: Python code
+    url: https://github.com/pablobernabeu/depictr-py
+    group: Python
+    short: Code
+    list: false
   - name: Blog post
     url: /2026/depictr-one-visual-language-from-first-look-to-final-figure/
-package_docs:
-  - name: R documentation
-    url: https://pablobernabeu.github.io/depictr/
-  - name: Python documentation
-    url: https://pablobernabeu.github.io/depictr-py/
 image:
   caption: ''
   focal_point: 'Center'

@@ -11,15 +11,18 @@ authors:
 date: '2026-06-07'
 apa_captions: true
 slug: lexsync
-publication: 'Version 0.1.0 on the Comprehensive R Archive Network (CRAN) and Version 0.1.1 on PyPI [Computer software]'
+publication: 'Comprehensive R Archive Network (CRAN) and PyPI'
 doi: 10.32614/CRAN.package.lexsync
+doi_group: R
 citations:
   # The CRAN entry keeps the file name cite.bib, the address it was published
   # at before the PyPI entry was added.
   - label: 'Citation (CRAN)'
     file: cite.bib
+    group: R
   - label: 'Citation (PyPI)'
     file: cite-pypi.bib
+    group: Python
 categories:
   - software
 tags:
@@ -37,23 +40,34 @@ url_code: https://github.com/pablobernabeu/lexsync
 links:
   - name: R documentation
     url: https://pablobernabeu.github.io/lexsync/r/
+    group: R
+    short: Documentation
+    list: false
   - name: Python documentation
     url: https://pablobernabeu.github.io/lexsync/python/
+    group: Python
+    short: Documentation
+    list: false
   - name: R app guide
     url: https://pablobernabeu.github.io/lexsync/r/articles/the-app.html
+    group: R
+    short: App guide
+    list: false
   - name: Python app guide
     url: https://pablobernabeu.github.io/lexsync/python/the-app/
+    group: Python
+    short: App guide
+    list: false
   - name: CRAN
     url: https://CRAN.R-project.org/package=lexsync
+    group: R
+    list: false
   - name: PyPI
     url: https://pypi.org/project/lexsync/
+    group: Python
+    list: false
   - name: Blog post
     url: /2026/lexsync-from-corpus-to-eeg-ready-experiment/
-package_docs:
-  - name: R documentation
-    url: https://pablobernabeu.github.io/lexsync/r/
-  - name: Python documentation
-    url: https://pablobernabeu.github.io/lexsync/python/
 image:
   caption: ''
   focal_point: 'Center'

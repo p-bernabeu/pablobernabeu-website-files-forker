@@ -49,8 +49,6 @@ lay_summary: "Understanding words may draw on links between them and on mental s
 featured: no
 diagram: true
 links:
-- name: PDF at Lancaster U.
-  url: https://eprints.lancs.ac.uk/id/eprint/177833/6/2022deJuanBernabeuPhD.pdf
 - name: Online book
   url: '/thesis'
 url_fulltext: '/Pablo_Bernabeu_PhD_thesis_2022.pdf'
@@ -70,13 +68,9 @@ slides: ''
 ---
 
 
-<a href='/thesis'>
-<button style = "background-color: white; color: black; border: 2px solid #DF2E2E; border-radius: 12px;">
-<h3 style = "margin-top: 6px !important; margin-bottom: 6px !important; margin-left: 8px !important; margin-right: 8px !important;">
-<span style="color:#DBE6DA;"></span> Online book </h3></button>
-</a>
-      
-<br>
+<a class="online-book-link" href='/thesis'>Online book</a>
+
+<div style='margin-top:2rem;'></div>
 
 
 ### Study at a glance

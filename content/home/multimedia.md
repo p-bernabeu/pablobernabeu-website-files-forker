@@ -9,7 +9,7 @@ active = true  # Activate this widget? true/false
 weight = 150  # Order that this section will appear.
 
 title = "Videos and Podcasts"
-subtitle = "Not the most riveting channel on <a href='https://www.youtube.com/@pablo-bernabeu/videos'><b>YouTube</b></a>, much less on <a href='https://open.spotify.com/show/4QXENVjprdaGkTvOexGvD3'><b>Spotify</b></a>, <a href='https://podcasts.apple.com/us/podcast/codex-mentis-science-and-technology-to-study-cognition/id1837010092'><b>Apple Podcasts</b></a>, <a href='https://www.audible.co.uk/podcast/Codex-Mentis-Science-and-technology-to-study-cognition/B0GNJC33DW'><b>Audible</b></a> or <a href='https://www.ivoox.com/en/podcast-codex-mentis-science-and-tech-to-study-cognition_sq_f12741704_1.html'><b>iVoox</b></a>."
+subtitle = "Not the most riveting channel on <a href='https://www.youtube.com/@pablo-bernabeu/videos'><b>YouTube</b></a>, much less on <a href='https://open.spotify.com/show/4QXENVjprdaGkTvOexGvD3'><b>Spotify</b></a>, <a href='https://podcasts.apple.com/us/podcast/codex-mentis-science-and-technology-to-study-cognition/id1837010092'><b>Apple Podcasts</b></a>, <a href='https://www.audible.co.uk/podcast/Codex-Mentis-Science-and-technology-to-study-cognition/B0GNJC33DW'><b>Audible</b></a> or <a href='https://www.ivoox.com/en/podcast-codex-mentis-science-and-tech-to-study-cognition_sq_f12741704_1.html'><b>iVoox</b></a>. The podcast episodes are created using NotebookLM, with all the benefits and blind spots of human editing."
 
 [design]
 # Choose how many columns the section has. Valid values: 1 or 2.
@@ -92,43 +92,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // in the document makes the browser load it at once, so all the videos were
   // downloaded with the page despite loading="lazy".
 });
-
-// Each video below is a link to YouTube that shows a thumbnail kept on this
-// site, so the page does not contact YouTube until a video is played. Pressing
-// the link, by click or with Enter, puts the player in its place and starts
-// it. A click meant to open a new tab or window is left to the browser, and the
-// Lancaster talk, whose channel does not allow it to be embedded, stays a link.
-document.addEventListener('click', function(event) {
-  const link = event.target.closest('#multimedia a.video-placeholder:not(.video-placeholder-external)');
-  if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-    return;
-  }
-  const id = new URL(link.href).searchParams.get('v');
-  if (!id) {
-    return;
-  }
-  event.preventDefault();
-  const player = document.createElement('iframe');
-  player.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1';
-  player.title = (link.getAttribute('aria-label') || 'Play video: YouTube').replace(/^Play video: /, 'Video: ');
-  player.style.cssText = link.style.cssText;
-  player.style.border = '0';
-  player.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
-  player.setAttribute('allowfullscreen', '');
-  player.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-  link.replaceWith(player);
-  player.focus();
-});
 </script>
 
 
 <div class="multimedia-entry bg-alt">
 
-### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Unlock the Lab: Your guide to reading science like a scientist
+### <span style='color:grey; font-size:70%;'>2026 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; Unlock the Lab: Your guide to reading science like a scientist
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In this episode of Codex Mentis, we look at how research is produced and reaches the public, and why it needs to be read with scepticism. We begin with Dr Pablo Bernabeu's web application, which uses a peer-anchored design to help users calibrate their judgements by predicting community standards across forty-eight fictional research scenarios. It trains them to identify red flags such as predatory publishing, underpowered samples and overblown conclusions that often hide mundane data behind sensationalised media narratives. We then turn to research integrity, beginning with a systematic review and meta-analysis of the prevalence of misconduct. Far fewer researchers admit to questionable research practices than report seeing them in colleagues, a gap that points to a culture of silence. We examine practices such as hypothesising after the results are known (HARKing) and salami publication. We also explain the randomised response technique, a mathematical method used in large-scale surveys to elicit honest answers about misconduct. Qualitative findings describe academia as a 'bad barrel', where systemic 'publish or perish' pressures and over-reliance on journal impact factors discourage the publication of valid negative results. Finally, a study of over forty-one million papers finds that artificial intelligence tools accelerate scientists' careers and raise their impact, but narrow the collective focus of science. The tools seem to automate established fields without exploring new ones.
 
@@ -154,7 +125,7 @@ Hao, Q., Xu, F., Li, Y., & Evans, J. (2026). Artificial intelligence tools expan
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=kvkKu_a7fZI" aria-label="Play video: Unlock the Lab: Your guide to reading science like a scientist" style="position:absolute; top:0; left:2.5%; width:95%; height:95%;"><img src="/img/videos/kvkKu_a7fZI.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -162,11 +133,9 @@ Hao, Q., Xu, F., Li, Y., & Evans, J. (2026). Artificial intelligence tools expan
 
 <div class="multimedia-entry">
 
-### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Modality switch effects: The brain friction of switching senses
+### <span style='color:grey; font-size:70%;'>2026 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; Modality switch effects: The brain friction of switching senses
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 This episode explores whether the human mind functions as an abstract symbol processor or as a simulator rooted in bodily experience. The 'modality switch effect' is the measurable cognitive cost of shifting from one sensory modality to another, such as from sound to sight. Early research showed that people are consistently slower to verify properties of concepts after switching senses, suggesting that the brain must reconfigure its neural resources to understand language. However, later studies proposed that the brain might favour efficiency, often relying on 'quick and fuzzy' linguistic shortcuts before engaging costlier sensory simulations. Event-related potential studies show that the switch effect occurs as early as 160 milliseconds after seeing a word, supporting the idea that grounding is a fundamental part of accessing meaning. Other findings suggest that even second languages, typically learned in abstract classroom settings, can recruit the body's native sensory systems. Recent research indicates that these simulations are so automatic that they activate even during 'shallow' tasks, in which participants are not explicitly trying to process word meaning. Finally, we ask whether, in a world increasingly shaped by flat screens and artificial intelligence, a lack of physical interaction might make human thought shallower.
 
@@ -192,7 +161,7 @@ Wentura, D., Shi, E., & Degner, J. (2024). Examining modal and amodal language p
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=for6EvX5wDE" aria-label="Play video: Modality switch effects: The brain friction of switching senses" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/for6EvX5wDE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -200,11 +169,9 @@ Wentura, D., Shi, E., & Degner, J. (2024). Examining modal and amodal language p
 
 <div class="multimedia-entry bg-alt">
 
-### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; The dead salmon problem: Multiple tests, minimality and data driven alternatives
+### <span style='color:grey; font-size:70%;'>2026 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; The dead salmon problem: Multiple tests, minimality and data driven alternatives
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In 2009, a dead Atlantic salmon was placed in a functional magnetic resonance imaging scanner to test its calibration parameters. Standard statistical software produced results suggesting that the fish was contemplating human emotions. This illustrates a widespread problem in science, the multiple tests trap. Conducting thousands of tests without adjustment guarantees that random noise will eventually look like a discovery, just as enough coin flips will produce a streak of ten heads.
 
@@ -236,7 +203,7 @@ Rubin, M. (2021). When to adjust alpha during multiple testing: A consideration 
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=v5OF4qziTaE" aria-label="Play video: The dead salmon problem: Multiple tests, minimality and data driven alternatives" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/v5OF4qziTaE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -244,11 +211,9 @@ Rubin, M. (2021). When to adjust alpha during multiple testing: A consideration 
 
 <div class="multimedia-entry">
 
-### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; The digital parrot or the universal machine? Debating the mind in the model
+### <span style='color:grey; font-size:70%;'>2026 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; The digital parrot or the universal machine? Debating the mind in the model
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In this episode of Codex Mentis, we ask whether a machine that writes Shakespearean sonnets about traffic jams can help us understand the human mind. Large Language Models (LLMs) could unsettle cognitive science, as they challenge how we think humans learn to speak.
 
@@ -289,7 +254,7 @@ Warstadt, A., Mueller, A., Choshen, L., Wilcox, E., Zhuang, C., Ciro, J., Mosque
 
 </div>
 
-<div style = "position: relative; margin-top: 1.4rem; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=7lOVAkCk-sc" aria-label="Play video: The digital parrot or the universal machine? Debating the mind in the model" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/7lOVAkCk-sc.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -297,11 +262,9 @@ Warstadt, A., Mueller, A., Choshen, L., Wilcox, E., Zhuang, C., Ciro, J., Mosque
 
 <div class="multimedia-entry bg-alt">
 
-### <span style='color:grey; font-size:70%;'>2026 ·</span>&nbsp; Beyond the cloud: Reclaiming data sovereignty in speech transcription
+### <span style='color:grey; font-size:70%;'>2026 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; Beyond the cloud: Reclaiming data sovereignty in speech transcription
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In this episode of Codex Mentis, we look at generative AI in research methods, focusing on a production-ready, open-source workflow for secure speech transcription developed by Dr Pablo Bernabeu. OpenAI’s Whisper models have set a new standard for speech-to-text accuracy. However, consumer cloud interfaces such as ChatGPT or Google Gemini are often incompatible with the demands of academic and clinical research. They cap file sizes, their processing lacks methodological reproducibility, and sending sensitive human data to third-party servers carries significant privacy and GDPR risks. The workflow instead runs entirely offline on high-performance computing systems within a secure institutional perimeter, giving researchers complete data sovereignty. It uses SLURM job scheduling for unlimited scaling across GPU nodes and quality controls that fix common AI hallucinations, such as spurious repetitions and accidental language switching. Its multi-tiered masking of personal names and its speaker diarisation protect participants' anonymity and structure the dialogue without compromising the meaning of the data. The episode shows how researchers can use modern AI while meeting the requirements of ethical compliance and long-term scientific sustainability.
 
@@ -309,7 +272,7 @@ View [sources and related content](/2025/speech-transcription-python).
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=pPBhUgQBlBU" aria-label="Play video: Beyond the cloud: Reclaiming data sovereignty in speech transcription" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/pPBhUgQBlBU.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -317,11 +280,9 @@ View [sources and related content](/2025/speech-transcription-python).
 
 <div class="multimedia-entry">
 
-### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles
+### <span style='color:grey; font-size:70%;'>2025 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In science, methods and findings are inseparable. Yet reproducibility remains a challenge, especially in experimental linguistics and cognitive science. To err is human, but in creating research materials, best practices can greatly reduce mistakes and improve long-term efficiency.
 
@@ -339,7 +300,7 @@ View [sources and related content](/presentation/making-research-materials-finda
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=NG9G1gQdOEo" aria-label="Play video: The modular mini-grammar: Building testable and reproducible artificial languages using FAIR principles" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/NG9G1gQdOEo.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -347,11 +308,9 @@ View [sources and related content](/presentation/making-research-materials-finda
 
 <div class="multimedia-entry bg-alt">
 
-### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Third language learning and morphosyntactic transfer
+### <span style='color:grey; font-size:70%;'>2025 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; Third language learning and morphosyntactic transfer
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 In this episode of Codex Mentis, we explain why learning a third language is not simply ‘second language learning, but easier’. Third Language Acquisition (L3) requires the brain to manage two existing linguistic systems, creating a ‘two-blueprint’ problem where prior knowledge can help or hinder in unexpected ways. We explore cross-linguistic influence, including evidence that learners may borrow rules from the ‘wrong’ prior language. We also discuss cognitive economy, the central idea that the mind reuses what it already has, even at a cost.
 
@@ -361,7 +320,7 @@ View [sources and related content](/publication/third-language-longitudinal-data
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=tcBCMajt16Y" aria-label="Play video: Third language learning and morphosyntactic transfer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/tcBCMajt16Y.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -369,11 +328,9 @@ View [sources and related content](/publication/third-language-longitudinal-data
 
 <div class="multimedia-entry">
 
-### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Behind the curtains: Methods used to investigate conceptual processing
+### <span style='color:grey; font-size:70%;'>2025 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; Behind the curtains: Methods used to investigate conceptual processing
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 The nature of meaning has been debated for centuries, and in recent decades scientists have developed methods that turn questions about it into measurable data. In this episode of Codex Mentis, we look behind the curtains of cognitive science at the methods used to investigate how the brain processes language and constructs meaning.
 
@@ -387,7 +344,7 @@ View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=ftFoNsEbJcM" aria-label="Play video: Behind the curtains: Methods used to investigate conceptual processing" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/ftFoNsEbJcM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -395,11 +352,9 @@ View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 <div class="multimedia-entry bg-alt">
 
-### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; The architecture of meaning: Inside the words we use
+### <span style='color:grey; font-size:70%;'>2025 · <i class='fa-solid fa-wand-magic-sparkles' aria-hidden='true'></i> NotebookLM ·</span>&nbsp; The architecture of meaning: Inside the words we use
 
 <div class="multimedia-summary">
-
-<div style='margin: -5px 0 2px 0;'><i class="fa-solid fa-wand-magic-sparkles" style='color:darkgrey; font-size:75%;'></i>&nbsp;<span style='color:darkgrey; font-style:italic; font-size:85%;'>Created using NotebookLM, with all the benefits and blind spots of human editing.</span></div>
 
 Understanding a simple word seems instantaneous, yet how the brain does it has been the subject of one of the longest-running debates in cognitive science.
 
@@ -421,7 +376,7 @@ View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 </div>
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=Uii-4ybSmKM" aria-label="Play video: The architecture of meaning: Inside the words we use" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/Uii-4ybSmKM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -433,7 +388,7 @@ View [sources and related content](/publication/pablo-bernabeu-2022-phd-thesis).
 
 This live demonstration guides you through the process of segmenting event-related potentials (ERPs) in BrainVision Analyzer. The events of interest are represented by several markers, requiring some thought to time-lock each segmentation to the event onset.
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=QXOpa-uOBVc" aria-label="Play video: Segmentation of ERPs involving several markers and time adjustments in BrainVision Analyzer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/QXOpa-uOBVc.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -445,7 +400,7 @@ This live demonstration guides you through the process of segmenting event-relat
 
 This tutorial walks through the key steps: creating grand averages across participants, computing difference waves between experimental conditions, selecting appropriate map types, and defining time windows for visualisation.
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=FI9FO7oJj_o" aria-label="Play video: Visualising EEG effects with topographic mapping in BrainVision Analyzer" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/FI9FO7oJj_o.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -455,7 +410,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2025 ·</span>&nbsp; Naming results files exported from Gorilla Experiment Builder
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=nVidNO8xcxE" aria-label="Play video: Naming results files exported from Gorilla Experiment Builder" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/nVidNO8xcxE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -465,7 +420,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2024 ·</span>&nbsp; [Reducing the impedance in electroencephalography using a blunt needle, electrolyte gel and wiggling](/2024/lowering-impedance-in-electroencephalography-using-a-blunt-needle-electrolyte-gel-and-wiggling)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=4KLtp-WnOOo" aria-label="Play video: Reducing the impedance in electroencephalography using a blunt needle, electrolyte gel and wiggling" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/4KLtp-WnOOo.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -475,7 +430,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2024 ·</span>&nbsp; [Briefing participants to prevent muscle artifacts in electroencephalography sessions](/2024/preventing-muscle-artifacts-in-electroencephalography-sessions)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=9Mbv6bUZlqY" aria-label="Play video: Briefing participants to prevent muscle artifacts in electroencephalography sessions" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/9Mbv6bUZlqY.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -485,7 +440,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2021 ·</span>&nbsp; [Linguistic and embodied systems in conceptual processing: Variation across individuals and items](/presentation/linguistic-and-embodied-systems-in-conceptual-processing-variation-across-individuals-and-items)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder video-placeholder-external" href="https://www.youtube.com/watch?v=y2bopgYWYvE" aria-label="Watch on YouTube: Linguistic and embodied systems in conceptual processing: Variation across individuals and items" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/y2bopgYWYvE.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -495,7 +450,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; [Reproducibilidad en torno a una aplicación web](/presentation/2020-10-08-reproducibilidad-en-torno-a-una-aplicacion-web)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=1njLOAWqLPM" aria-label="Play video: Reproducibilidad en torno a una aplicación web" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/1njLOAWqLPM.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -505,7 +460,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Workshop on <i class="fa-brands fa-r-project" role="img" aria-label="R"></i>&nbsp;Markdown, dashboards and Binder (see [programme and materials](https://github.com/pablobernabeu/CarpentryCon-2020-workshop-Open-Data-Reproducibility))
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=wZsPD7CgJC0" aria-label="Play video: Workshop on R Markdown, dashboards and Binder" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/wZsPD7CgJC0.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -515,7 +470,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Personal profile and experience at Lancaster University Department of Psychology
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=ZEoan5tWqFg" aria-label="Play video: Personal profile and experience at Lancaster University Department of Psychology" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/ZEoan5tWqFg.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -525,7 +480,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2020 ·</span>&nbsp; Embedding open research and reproducibility in the UG and PGT curricula
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=vzkDBZ1qWfY" aria-label="Play video: Embedding open research and reproducibility in the UG and PGT curricula" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/vzkDBZ1qWfY.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -535,7 +490,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2019 ·</span>&nbsp; Part of application for [Gorilla Grant](#funding-awards)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=DTHFuC0Lw0Y" aria-label="Play video: Part of application for Gorilla Grant" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/DTHFuC0Lw0Y.webp" width="960" height="540" alt="" loading="lazy" decoding="async"></a>
 </div>
 
@@ -545,7 +500,7 @@ This tutorial walks through the key steps: creating grand averages across partic
 
 ### <span style='color:grey; font-size:70%;'>2019 ·</span>&nbsp; Part of application for [Software Sustainability Institute Fellowship](#funding-awards)
 
-<div style = "position: relative; margin-top: 10px; padding-top: 56.25%;">
+<div class="multimedia-video">
 <a class="video-placeholder" href="https://www.youtube.com/watch?v=F-MQ8BYwLn4" aria-label="Play video: Part of application for Software Sustainability Institute Fellowship" style="position:absolute; top:0; left:0; width:95%; height:95%;"><img src="/img/videos/F-MQ8BYwLn4.webp" width="480" height="270" alt="" loading="lazy" decoding="async"></a>
 </div>
 

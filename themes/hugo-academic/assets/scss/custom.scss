@@ -461,6 +461,22 @@ body:not(.dark) .software-archive .btn.js-cite-modal:hover {
   margin-bottom: 1rem !important;
 }
 
+// The link under the home Blog list, 'All 74 posts' (pages.html). The theme sets it in
+// capitals, which nothing else on the site uses. The light theme's accent, which it
+// takes from the link-with-icon rule further down, reaches only 3.3:1 on white, so
+// there it takes the teal of the fold controls, at 5.2:1.
+#blog .see-all {
+  text-transform: none;
+}
+
+#blog .see-all a > i {
+  margin-left: 0.3em;
+}
+
+body:not(.dark) #blog .see-all a {
+  color: var(--code-fold-expand);
+}
+
 // Make blog link full width with centred text
 #blog > div > div > div.col-12 > div > div.media-body > a {
   display: block !important;
@@ -967,8 +983,7 @@ body.dark #disqus_thread .btn-outline-primary:not(:hover):not(:active) {
 // The citation modal keeps its white panel on the dark theme (only the code block
 // turns dark), so its Copy / Download links keep the light theme's brand blue at
 // rest (4.9:1), and on hover a dark teal (5.6:1 on the pale green hover fill) in
-// place of the dark theme's light aqua. The close button keeps its dark fill on
-// hover rather than the pale green that every button takes.
+// place of the dark theme's light aqua.
 body.dark .modal-footer .btn-outline-primary:not(:hover):not(:active) {
   color: #2962ff !important;
   border-color: #2962ff !important;
@@ -979,8 +994,47 @@ body.dark .modal-content a:hover i {
   color: #00695C !important;
 }
 
-body.dark .modal button.close:hover {
-  background-color: #282a36 !important;
+// The close button is a round target in the panel's corner, grey on white in both
+// themes, with a faint grey fill on hover. The theme's dark stylesheet gave it a
+// dark square, and the site-wide button:hover a mint one, both flush in the
+// rounded corner of the panel.
+#modal .modal-header .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.4rem -0.6rem 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  color: #313131;
+  opacity: 0.6;
+  text-shadow: none;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+#modal .modal-header .close:hover,
+#modal .modal-header .close:focus-visible {
+  background: rgba(0, 0, 0, 0.07) !important;
+  color: #000;
+  opacity: 1;
+}
+
+#modal .modal-header .close:focus {
+  outline: none;
+}
+
+#modal .modal-header .close:focus-visible {
+  outline: 2px solid #237a69;
+  outline-offset: 1px;
+}
+
+// A pressed button keeps focus, and Bootstrap draws a blue glow round a focused
+// one; it is kept for the keyboard only.
+#modal .modal-footer .btn:focus:not(:focus-visible) {
+  box-shadow: none;
 }
 
 // Its title would otherwise take the dark theme's pale heading colour, which
@@ -1311,18 +1365,6 @@ textarea {
   margin-bottom: 1.5rem !important;
 }
 
-// Plain-language summary of a publication. The note's muted colour meets WCAG AA
-// in both themes.
-.pub-lay-summary {
-  margin-bottom: 1.5rem;
-}
-
-.pub-lay-summary-note {
-  color: var(--text-secondary);
-  font-size: 85%;
-  font-style: italic;
-}
-
 // The abstract panel on posts and software pages. Both layouts used to put an
 // "Abstract" heading above the paragraph and now put it inside .article-abstract
 // instead, so the panel has to do the heading's work and say that this paragraph
@@ -1348,9 +1390,8 @@ textarea {
 // article body, and twice an alert's 0.25rem, which reads as barely rounded at
 // this width.
 //
-// Only the post and software layouts wrap an abstract this way. Publication and
-// presentation pages keep their own heading and a bare .pub-abstract paragraph,
-// so nothing here reaches them.
+// Publication pages use the same panel for the abstract and the plain-language
+// summary (below), and presentation pages for their abstract.
 :root {
   --abstract-bg: #dceae7;
   --abstract-border: rgba(35, 122, 105, 0.25);
@@ -1373,18 +1414,165 @@ body.dark {
   // software page's is new, and a clipping panel would cut the focus ring off a
   // link at the padding edge. Nothing in an abstract needs clipping.
   overflow: visible !important;
+  // ...so a URL longer than the panel is wide breaks instead of running out.
+  overflow-wrap: break-word;
 }
 
 // Without this the paragraph's own bottom margin opens a gap inside the panel.
 // .pub-abstract declares that margin with !important, so taking it off needs one
-// too.
-.article-abstract p {
+// too. An abstract of several paragraphs comes in a div.pub-abstract.
+.article-abstract p,
+.article-abstract div.pub-abstract {
   margin-bottom: 0 !important;
 }
 
-// Increase gap above Abstract heading in publication pages
-.article-container > h3:first-child {
-  margin-top: 6rem;
+.article-abstract p + p {
+  margin-top: 0.75rem;
+}
+
+// A publication's abstract and plain-language summary, in one panel that
+// layouts/partials/summary-tabs.html turns into two tabs. Without the script, and
+// in print, both show, one under the other, each under its heading. The muted grey
+// is darker than --text-secondary, which gives only 4.0:1 on the light panel; this
+// one gives 6.1:1 there, and the dark theme's own grey 5.5:1 on the dark panel.
+:root {
+  --summary-muted: #4b5563;
+  --summary-tab-hover: rgba(35, 122, 105, 0.1);
+}
+
+body.dark {
+  --summary-muted: #94a3b8;
+  --summary-tab-hover: rgba(55, 158, 138, 0.18);
+}
+
+// The !important answers the site's blanket 'h2, h3' margin rule.
+.pub-summaries .pub-summary-heading {
+  font-size: 1rem;
+  margin: 0 0 0.5rem !important;
+}
+
+.pub-summaries .pub-summary + .pub-summary .pub-summary-heading {
+  margin-top: 1.25rem !important;
+}
+
+.pub-summary p + p {
+  margin-top: 0.75rem;
+}
+
+.pub-summary:focus-visible {
+  outline: 2px solid var(--code-fold-expand);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.pub-lay-summary-note {
+  color: var(--summary-muted);
+  font-size: 85%;
+  font-style: italic;
+}
+
+// The row never wraps: at large text sizes a wrapped pair stops reading as tabs,
+// so the longer label wraps inside its own button instead. Each tab has room on
+// both sides, so that its hover tint is a tab-shaped block and not a band tight
+// round the words, and the row reaches as far into the panel's padding as that
+// room, which keeps each label in line with the text below it. The tint is the
+// panel's own teal: the site-wide button:hover fill, a mint green, would clash
+// with the panel, so it is replaced (it is !important, hence these). The
+// selected tab takes no tint, as pressing it does nothing.
+.pub-summary-tabs {
+  display: flex;
+  column-gap: 0.25rem;
+  border-bottom: 1px solid var(--abstract-border);
+  margin: -0.35rem -0.6rem 0.9rem;
+}
+
+.pub-summary-tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0.375rem 0.375rem 0 0;
+  margin-bottom: -1px;
+  padding: 0.3rem 0.6rem 0.45rem;
+  color: var(--summary-muted);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+// Only where a pointer can hover: a touch screen keeps :hover on the tab last
+// tapped, which would leave the abstract's tab tinted after a return to it.
+@media (hover: hover) {
+  .pub-summary-tab:hover {
+    color: var(--text-primary);
+    background-color: var(--summary-tab-hover) !important;
+    border-bottom-color: var(--abstract-border);
+  }
+}
+
+@media (hover: none) {
+  .pub-summary-tab:hover {
+    background-color: transparent !important;
+  }
+}
+
+.pub-summary-tab[aria-selected="true"],
+.pub-summary-tab[aria-selected="true"]:hover {
+  color: var(--text-primary);
+  background-color: transparent !important;
+  border-bottom-color: var(--code-fold-expand);
+  cursor: default;
+}
+
+.pub-summary-tab:focus {
+  outline: none;
+}
+
+.pub-summary-tab:focus-visible {
+  outline: 2px solid var(--code-fold-expand);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-summary-tab {
+    transition: none;
+  }
+}
+
+// High-contrast modes force every border to one colour, the unselected tab's
+// transparent one included, so the selected tab is marked with a system colour.
+@media (forced-colors: active) {
+  .pub-summary-tab {
+    border-bottom-color: Canvas;
+    margin-bottom: 0;
+  }
+
+  .pub-summary-tab[aria-selected="true"] {
+    border-bottom-color: Highlight;
+  }
+}
+
+// Print shows both parts under their headings. Bootstrap's [hidden] rule is
+// !important, so it needs a more specific one, and the headings lose .sr-only.
+@media print {
+  .pub-summary-tabs {
+    display: none !important;
+  }
+
+  .pub-summaries .pub-summary[hidden] {
+    display: block !important;
+  }
+
+  .pub-summaries .pub-summary-heading.sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
 }
 
 // Margin above article-metadata in publication pages
@@ -2704,7 +2892,7 @@ body.dark {
   [class*="logo"] img,
   [class*="icon"] img,
   .avatar img,
-  #multimedia .video-placeholder img {
+  .video-placeholder img {
     background-color: transparent !important;
     padding: 0 !important;
     border-radius: 0 !important;
@@ -3682,6 +3870,31 @@ section.home-section:first-of-type {
   margin-top: 0 !important;
 }
 
+// Twin packages' language rows (page_links.html): a break, a label naming the
+// language, then its buttons. The label is as wide as 'Python', so the first buttons
+// of the two rows line up. On a phone a row wraps, and a wrapped button would sit
+// under the label, so there the label takes a line of its own above its buttons.
+.btn-links > .lg-break {
+  display: block;
+}
+
+.btn-links > .lg-label {
+  display: inline-block;
+  min-width: 3.6em;
+  margin-right: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+@media (max-width: 575.98px) {
+  .btn-links > .lg-label {
+    display: block;
+    margin: 0.35rem 0 0;
+  }
+}
+
 // Reduce margin above first publication title on home page (desktop)
 @media (min-width: 992px) {
   #publication > div > div > div:nth-child(2) > div:nth-child(1) > div.media-body > h3 {
@@ -3971,21 +4184,88 @@ article .featured-image {
   margin-top: 0.5rem !important;
 }
 
-#bio > div > div > div.col-12.col-lg-8 > div.row > div:nth-child(2) > h3:nth-child(3) {
-  margin-top: 0.5rem !important;
-}
-
-#bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p.course {
+#bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p.course,
+#bio > div > div > div.col-12.col-lg-8 > div.row > div > details > ul > li > div > p.course {
   font-size: 1.1rem !important;
 }
 
-#bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p {
+#bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p,
+#bio > div > div > div.col-12.col-lg-8 > div.row > div > details > ul > li > div > p {
   color: #00032F !important;
   font-size: 1.1rem !important;
 }
 
-body.dark #bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p {
+body.dark #bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p,
+body.dark #bio > div > div > div.col-12.col-lg-8 > div.row > div > details > ul > li > div > p {
   color: #e2e8f0 !important;
+}
+
+// A block folded behind its heading: the bio's Further Courses (about.html). Every
+// summary on the site is centred, full-width and unmarked, with margins that
+// publication-type-badges.css sets with !important and loads after this file, so
+// these rules name the class and the open state to outrank it. The heading keeps the
+// size and place of the headings beside it, and a chevron after it, drawn like the
+// one of the Contents fold, points down while the block is closed and up while open.
+// The heading is an inline box, to keep the chevron beside the text, so its margins
+// no longer collapse with those around it; they are taken off, which leaves the
+// gaps above and below as they were. The summary's 4px below keeps the focus ring
+// whole where the section clips its overflow, as it does on phones.
+details.fold > summary,
+details.fold[open] > summary {
+  margin: 0 0 4px !important;
+  text-align: left !important;
+}
+
+details.fold > summary > h3 {
+  display: inline-block;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  vertical-align: top;
+}
+
+details.fold > summary > h3::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0 0.18em 0.55em;
+  border-right: 0.12em solid currentColor;
+  border-bottom: 0.12em solid currentColor;
+  transform: rotate(45deg);
+  vertical-align: middle;
+}
+
+details.fold[open] > summary > h3::after {
+  margin-bottom: -0.05em;
+  transform: rotate(-135deg);
+}
+
+// The teaching section's seven course descriptions (teaching-supervision.md), each
+// folded behind its title, with a little room between the titles and before the
+// paragraph that follows the last of them.
+#teaching-supervision details.course-fold {
+  margin-bottom: 0.4rem;
+}
+
+#teaching-supervision details.course-fold:last-of-type {
+  margin-bottom: 1rem;
+}
+
+details.fold .fold-count {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+details.fold > summary:focus-visible {
+  outline: 2px solid var(--code-fold-expand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media print {
+  details.fold > summary > h3::after {
+    display: none;
+  }
 }
 
 // Direct bio paragraphs should match the same font size and color
@@ -4347,6 +4627,100 @@ body.dark .theme-menu .dropdown-item:hover {
 .modal-footer {
   margin-top: 0 !important;
   padding-top: 0 !important;
+}
+
+// The A to Z index of a taxonomy (/tags/, /categories/; layouts/_default/terms.html):
+// the terms in columns under their initial letters, each with its number of pages
+// in grey. A letter's group stays in one column.
+.taxonomy-index-lede {
+  color: #6c757d;
+  margin: 0 0 1.5rem;
+  padding-top: 1.75rem;
+}
+
+.taxonomy-index-cols {
+  columns: 10.5rem auto;
+  column-gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .taxonomy-index-cols {
+    columns: 14rem auto;
+    column-gap: 2rem;
+  }
+}
+
+.taxonomy-index-group {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+#top div div h2.taxonomy-index-letter {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem !important;
+  padding: 0;
+  border: 0;
+}
+
+.taxonomy-index-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.taxonomy-index-group li {
+  margin: 0 0 0.2rem;
+  line-height: 1.35;
+}
+
+.taxonomy-index-count {
+  color: #6c757d;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+body.dark .taxonomy-index-lede,
+body.dark .taxonomy-index-count {
+  color: #a3a3a3;
+}
+
+// A page of nothing but links, so they go without the site's underline until
+// hovered: 298 underlines made a striped block, heavy in the dark theme.
+#top div.universal-wrapper.taxonomy-index .taxonomy-index-group a {
+  text-decoration-color: transparent;
+}
+
+// A publication's Citation dialog: its APA reference, with a hanging indent as in a
+// reference list, above its BibTeX, each under a small label. The panel stays white
+// on the dark theme, so the text and the DOI link keep the light theme's colours.
+#modal .cite-format-label {
+  margin: 0.5rem 0 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #555;
+}
+
+#modal .cite-apa-text p {
+  margin: 0 0 0.6rem;
+  padding-left: 2em;
+  text-indent: -2em;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: #313131;
+}
+
+// The DOI link, which on the dark theme keeps the light theme's look, as the panel
+// stays white (the dark theme redefines --gradient-light, hence the colours here).
+body.dark #modal .cite-apa-text a {
+  color: #00032f !important;
+  background-image: linear-gradient(180deg, #ffffe2, #ffffeb, #fffff5, #fffff5, #fffff5, #fffff5, #baf1b7) !important;
+}
+
+body.dark .modal-footer .btn-outline-primary:not(:hover):not(:active) i {
+  color: inherit !important;
 }
 
 // Navbar brand hover styling for both light and dark themes
@@ -5019,8 +5393,10 @@ article #top > div.pub > div.article-container.pt-3 > div.btn-links.mb-3 {
 // Ensure consistent font size for all home page section paragraphs
 #multimedia > div > div > div > div > p:nth-child(2),
 #teaching-supervision > div > div > div > p,
+#teaching-supervision > div > div > div > details > p,
 #bio > div > div > div.col-12.col-lg-8 > p,
 #bio > div > div > div.col-12.col-lg-8 > div.row > div > ul > li > div > p,
+#bio > div > div > div.col-12.col-lg-8 > div.row > div > details > ul > li > div > p,
 div > div > div > table > tbody > tr > td,
 :is(#publication, #software, #blog) > div > div > div.col-12 > div > div.media-body > div.article-style,
 :is(#publication, #software, #blog) > div > div > div.col-12 > div > div.media-body > div.stream-meta.article-metadata > div,
@@ -5030,51 +5406,102 @@ div > div > div > table > tbody > tr > td,
   font-size: #{"clamp(15px, 0.85vw + 0.2rem, 15.5px)"} !important;
 }
 
-// On a phone, the two widest tables of the home page would run past the right
-// edge of their box, which scrolls sideways without showing that it does (the
-// wider of the two does so below 450px). Their longest words and their headers
-// set the least width they can take, so slightly smaller type and tighter cells
-// let them fit: from 390px in the first step and from 360px in the second.
+// On a phone, the Workshops table would run past the right edge of its box, which
+// scrolls sideways without showing that it does. Its longest words and its headers
+// set the least width it can take, so slightly smaller type and tighter cells let
+// it fit: from 390px in the first step and from 360px in the second. (The
+// Presentations table, which needed the same, is laid out as a list on phones;
+// see below.)
 // The headers are sized in rem, which gives the same size at the default text
 // size and lets them follow the text-size control, as the other tables' headers
 // do. 'section' keeps the rules to the home page, as a post has a div#workshops.
 @media (max-width: 459px) {
   section#workshops table th,
-  section#workshops table td,
-  section#presentations table th,
-  section#presentations table td {
+  section#workshops table td {
     padding-left: 4px;
     padding-right: 4px;
   }
 
-  section#workshops table td,
-  section#presentations table td {
+  section#workshops table td {
     font-size: 13.5px !important;
   }
 
-  section#workshops table th,
-  section#presentations table th {
+  section#workshops table th {
     font-size: 0.9rem !important;
   }
 }
 
 @media (max-width: 389px) {
   section#workshops table th,
-  section#workshops table td,
-  section#presentations table th,
-  section#presentations table td {
+  section#workshops table td {
     padding-left: 2px;
     padding-right: 2px;
   }
 
-  section#workshops table td,
-  section#presentations table td {
+  section#workshops table td {
     font-size: 13px !important;
   }
 
-  section#workshops table th,
-  section#presentations table th {
+  section#workshops table th {
     font-size: #{"calc(13rem / 15)"} !important;
+  }
+}
+
+// On a phone, the Presentations, Funding and Other Work tables squeeze their main
+// column to a third of the screen, so that the Presentations table alone ran to
+// 7,000px. There each row is laid out as an entry instead: a muted first line with
+// the date (and, for a presentation, its format), then the title or role, then
+// the event or purpose. The header row, which only names those parts, is kept for
+// screen readers alone. The rows' stripes, which are drawn on the cells, give way
+// to a rule between entries.
+@media (max-width: 575.98px) {
+  section:is(#presentations, #funding-awards, #other-work) table,
+  section:is(#presentations, #funding-awards, #other-work) table :is(tbody, tr, td) {
+    display: block;
+    width: auto !important;
+  }
+
+  section:is(#presentations, #funding-awards, #other-work) table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  section:is(#presentations, #funding-awards, #other-work) table tr {
+    padding: 0.7rem 0.6rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  section:is(#presentations, #funding-awards, #other-work) table td {
+    padding: 0 !important;
+    border: 0 !important;
+    background-color: transparent !important;
+    font-size: 15px !important;
+    text-align: left !important;
+  }
+
+  section:is(#presentations, #funding-awards, #other-work) table td:first-child,
+  section#presentations table td:nth-child(2) {
+    display: inline;
+    font-size: 13.5px !important;
+    font-weight: 600;
+    color: var(--text-secondary) !important;
+  }
+
+  section#presentations table td:nth-child(2)::before {
+    content: ' · ';
+  }
+
+  section:is(#presentations, #funding-awards, #other-work) table td:nth-child(n + 2) {
+    margin-top: 0.15rem;
+  }
+
+  section:is(#presentations, #funding-awards) table td:last-child {
+    font-size: 14px !important;
+    color: var(--text-secondary);
   }
 }
 
@@ -5187,7 +5614,8 @@ div > div > div > table > tbody > tr > td,
 // The keyboard's "Expand summary" button (academic.js) stays visually hidden, through
 // Bootstrap's .sr-only-focusable, until it has focus, and then looks like the cue
 // that hovering the summary shows.
-.home-abstract-expand:focus {
+.home-abstract-expand:focus,
+.multimedia-summary-expand:focus {
   display: block;
   margin: 0.25rem auto 0.75rem;
   padding: 0 8px;
@@ -5198,7 +5626,8 @@ div > div > div > table > tbody > tr > td,
   border-radius: 3px;
 }
 
-body.dark .home-abstract-expand:focus {
+body.dark .home-abstract-expand:focus,
+body.dark .multimedia-summary-expand:focus {
   background-color: #ddd;
   color: #333;
   border-color: #ccc;
@@ -5804,23 +6233,31 @@ div.article-container.pt-3 > div.btn-links.mb-3 > a:visited, #publication > div 
   border-color: var(--border-color);
 }
 
-// The hand-crafted "Online book" button (in the PhD-thesis and language-vision
-// publication bodies) wraps its label in <a><button><h3>. Two problems to fix:
-// (1) That <h3> matched the generic scroll-reveal colour animation
-//     `color-transition2`, whose first keyframe is `aquamarine` — invisible on a
-//     light background (~1.2:1). These are static buttons, so drop the animation.
-// (2) The button background is theme-aware (`var(--bg-full-text)`: white in light,
-//     #374151 in dark), so a fixed dark label was invisible in dark mode (1.26:1).
-//     Colour the label with `var(--text-hover)` — the SAME variable the sibling
-//     "View full text" button uses — so it tracks the theme: black on white (light,
-//     ~21:1) and #f1f5f9 on #374151 (dark, ~9.4:1). The button's own
-//     opacity/transform reveal is unaffected (only the colour keyframes are dropped).
-.pub .article-style a > button > h3,
-.pub .article-style a > button > h3.visible,
-.article-container .article-style a > button > h3,
-.article-container .article-style a > button > h3.visible {
-  animation: none !important;
+// The 'Online book' bar in the bodies of the PhD thesis and of the chapter it holds
+// (language-vision): one link, in the thesis's red and in the theme-aware colours
+// of the 'View full text' bar, black on white (21:1) and #f1f5f9 on #374151 (9.4:1).
+// It used to wrap an <h3> in a <button> in the link, which made two tab stops and
+// put an 'Online book' heading in the page's outline.
+.article-style a.online-book-link {
+  display: block;
+  margin: 0;
+  padding: 10px 8px;
+  border: 2px solid #DF2E2E;
+  border-radius: 12px;
+  background-color: var(--bg-full-text);
+  background-image: none !important;
   color: var(--text-hover) !important;
+  font-family: Montserrat, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none !important;
+}
+
+.article-style a.online-book-link:hover,
+.article-style a.online-book-link:focus-visible {
+  background-color: var(--bg-full-text-hover);
 }
 
 // No background/border for bare Google Scholar icon link
@@ -6212,7 +6649,8 @@ html body .article-tags a.ancillary-tag:focus:visited {
 }
 
 // Icons on the body of the bio section
-#bio > div > div > div.col-12 > div > div > ul > li > i {
+#bio > div > div > div.col-12 > div > div > ul > li > i,
+#bio > div > div > div.col-12 > div > div > details > ul > li > i {
   color: var(--border-color);
   background-color: transparent;
   background-image: none;
@@ -6244,9 +6682,13 @@ a > i:hover, #profile > div > div > span > span > a:hover, #navbar-main > div > 
   background-image: none !important;
 }
 
-// Buttons, full text buttons, dashboard/application button
-button:hover, #top > div.pub > div > a > button:hover, #top > div.pub > div > div.article-style > a > button:hover, #top > article > div > div.article-style > a > button:hover {
-  background-color: var(--bg-button-hover) !important;
+// Buttons, full text buttons, dashboard/application button. Only where a pointer
+// can hover: a touch screen keeps :hover on the button last tapped, which left
+// 'Show all code', a Copy button or a table's 'Show ...' tinted after use.
+@media (hover: hover) {
+  button:hover, #top > div.pub > div > a > button:hover, #top > div.pub > div > div.article-style > a > button:hover, #top > article > div > div.article-style > a > button:hover {
+    background-color: var(--bg-button-hover) !important;
+  }
 }
 
 // Keyboard buttons
@@ -6332,13 +6774,34 @@ div.emgithub-file {
   max-width: 100% !important;
 }
 
-// Preserve emgithub's a11y-dark palette in dark mode too: the body.dark `code, pre`
-// override forces slate #1e293b, so the same embed looked different light vs dark.
+// emgithub's code is styled for a11y-dark's #2b2b2b background, which the site's own
+// code rules take away: '.article-style pre > code' makes the code transparent, which
+// left the code's near-white text on the light theme's #f8f8f8 pre, and the body.dark
+// override turns it slate. The background is restored in both themes. Print drops
+// backgrounds, so there the code is set in dark text on white, like other code.
+div.emgithub-file pre,
+div.emgithub-file pre code,
 body.dark div.emgithub-file pre,
 body.dark div.emgithub-file pre code {
-  background-color: #2b2b2b !important; // a11y-dark background (as shown in light mode)
+  background-color: #2b2b2b !important;
   color: #f8f8f2 !important;
   border-color: transparent !important;
+}
+
+@media print {
+  div.emgithub-file pre,
+  div.emgithub-file pre code,
+  div.emgithub-file pre code span,
+  body.dark div.emgithub-file pre,
+  body.dark div.emgithub-file pre code,
+  body.dark div.emgithub-file pre code span {
+    background-color: transparent !important;
+    color: #1f2937 !important;
+  }
+
+  div.emgithub-file td.hljs-ln-numbers {
+    color: #6b7280 !important;
+  }
 }
 
 // remove love icon from emgithub chunk footnote
@@ -6523,6 +6986,85 @@ textarea {
 
 .article-style pre[data-chunk="output"] {
   margin-top: 0.5rem;
+}
+
+// Two folds drawn like the Contents list: the output of sessionInfo() (academic.js),
+// which sits as close to its call as any other output, and a long reference list
+// with more sections after it (static/js/references-fold.js). Each shows a box
+// with a line naming what it holds, and its content inside the box once opened.
+// The rules are for screens only: in print the content is opened and the summary
+// hidden (the print rules below and the handlers in the scripts), and a box with
+// a chevron would mean nothing on paper.
+.article-style details:has(+ details.session-info) > pre {
+  margin-bottom: 0;
+}
+
+@media screen {
+  .article-style details.session-info,
+  .article-style details.references-fold {
+    margin: 0.5rem 0 2.25rem;
+    border: 1px solid var(--article-toc-border);
+    border-radius: 0.5rem;
+  }
+
+  .article-style details.references-fold {
+    margin: 0 0 1.25rem;
+  }
+
+  .article-style details.session-info > summary,
+  .article-style details.references-fold > summary {
+    display: flex !important;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0.5rem 0.9rem;
+    border-radius: calc(0.5rem - 1px);
+    text-align: left !important;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .article-style details.session-info > summary::before,
+  .article-style details.references-fold > summary::before {
+    content: "";
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    margin: 0 0.7em 0 0.1em;
+    border-right: 0.14em solid currentColor;
+    border-bottom: 0.14em solid currentColor;
+    transform: rotate(-45deg);
+  }
+
+  .article-style details.session-info[open] > summary::before,
+  .article-style details.references-fold[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  .article-style details.session-info[open] > summary,
+  .article-style details.references-fold[open] > summary {
+    border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+  }
+
+  .article-style details.session-info > summary:hover,
+  .article-style details.references-fold > summary:hover {
+    color: var(--text-primary);
+    background-color: var(--fold-summary-hover);
+  }
+
+  .article-style details.session-info > summary:focus-visible,
+  .article-style details.references-fold > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  .article-style details.session-info > pre {
+    margin: 0 0.9rem 0.9rem !important;
+  }
+
+  .article-style details.references-fold > #refs {
+    padding: 0 0.9rem 0.4rem;
+  }
 }
 
 // A plot, which blogdown emits as a bare paragraph wrapping the figure, keeps a wider
@@ -6782,19 +7324,36 @@ textarea {
   display: none;
 }
 
-.article-style table.table-preview tr.table-preview-edge > td {
+// The home page's Presentations table takes the same preview (the rules from here to
+// the toggle's hover). On a phone its rows are laid out as entries (the rules on
+// section#presentations), which these rules have to outrank.
+@media screen {
+  section.home-section table.table-preview tr.table-preview-hidden {
+    display: none !important;
+  }
+}
+
+.article-style table.table-preview tr.table-preview-edge > td,
+section.home-section table.table-preview tr.table-preview-edge > td {
   -webkit-mask-image: linear-gradient(to bottom, #000 15%, transparent 95%);
   mask-image: linear-gradient(to bottom, #000 15%, transparent 95%);
 }
 
-.article-style table.table-preview > tfoot td {
-  border: 0;
-  padding: 0.6rem 0 0;
-  text-align: center;
-  background: transparent;
+.article-style table.table-preview > tfoot td,
+section.home-section table.table-preview > tfoot td {
+  border: 0 !important;
+  padding: 0.6rem 0 0 !important;
+  text-align: center !important;
+  background: transparent !important;
 }
 
-.article-style .table-preview-toggle {
+section.home-section table.table-preview > tfoot tr {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.article-style .table-preview-toggle,
+section.home-section .table-preview-toggle {
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -6806,22 +7365,74 @@ textarea {
   cursor: pointer;
 }
 
-.article-style .table-preview-toggle:hover,
-.article-style .table-preview-toggle:focus-visible {
-  background: rgba(55, 158, 138, 0.12);
+// The tint is the button's own teal, which has to be !important to outrank the
+// site-wide button:hover fill, a mint green.
+.article-style .table-preview-toggle:focus-visible,
+section.home-section .table-preview-toggle:focus-visible {
+  background: rgba(55, 158, 138, 0.12) !important;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.article-style .table-preview-toggle:focus:not(:focus-visible),
+section.home-section .table-preview-toggle:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .article-style .table-preview-toggle:hover,
+  section.home-section .table-preview-toggle:hover {
+    background: rgba(55, 158, 138, 0.12) !important;
+  }
+
+  body.dark .article-style .table-preview-toggle:hover,
+  body.dark section.home-section .table-preview-toggle:hover {
+    background: rgba(55, 158, 138, 0.2) !important;
+  }
+}
+
+// A code listing embedded from GitHub of more than 80 lines opens as a preview of its
+// first 25 (static/js/listing-preview.js), with the table preview's fade and button.
+.article-style .emgithub-file tr.listing-preview-hidden {
+  display: none;
+}
+
+.article-style .emgithub-file tr.listing-preview-edge > td {
+  -webkit-mask-image: linear-gradient(to bottom, #000 15%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 15%, transparent 95%);
+}
+
+.article-style .listing-preview-foot {
+  margin: 0.6rem 0 1rem;
+  text-align: center;
 }
 
 @media print {
-  .article-style table.table-preview tr.table-preview-hidden {
+  .article-style .emgithub-file tr.listing-preview-hidden {
     display: table-row;
   }
 
-  .article-style table.table-preview tr.table-preview-edge > td {
+  .article-style .emgithub-file tr.listing-preview-edge > td {
     -webkit-mask-image: none;
     mask-image: none;
   }
 
-  .article-style table.table-preview > tfoot {
+  .article-style .listing-preview-foot {
+    display: none;
+  }
+
+  .article-style table.table-preview tr.table-preview-hidden {
+    display: table-row;
+  }
+
+  .article-style table.table-preview tr.table-preview-edge > td,
+  section.home-section table.table-preview tr.table-preview-edge > td {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .article-style table.table-preview > tfoot,
+  section.home-section table.table-preview > tfoot {
     display: none;
   }
 }
@@ -7185,6 +7796,77 @@ body.dark .full-text-btn a:focus,
   margin-right: 8px;
 }
 
+// A podcast episode on a publication or software page, shown as a link until it is
+// pressed (media-facades.html), and the player that then takes its place, at the
+// width and corners the embedded player had.
+.article-style a.podcast-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: 720px;
+  margin: 0.5rem 0 1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: var(--bg-button-secondary);
+  color: var(--text-primary) !important;
+  text-decoration: none !important;
+}
+
+.article-style a.podcast-placeholder:hover,
+.article-style a.podcast-placeholder:focus-visible {
+  border-color: var(--code-fold-expand);
+  background-color: var(--bg-button-hover);
+}
+
+.article-style a.podcast-placeholder > i {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding-left: 0.15rem;
+  border-radius: 50%;
+  background-color: #7f3fbf;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.podcast-placeholder-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.podcast-placeholder-title {
+  font-weight: 600;
+}
+
+.podcast-placeholder-host {
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+
+.article-container .article-style iframe.podcast-player {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 0.5rem 0 1rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+}
+
+body.dark .article-style a.podcast-placeholder {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+body.dark .article-style a.podcast-placeholder:hover,
+body.dark .article-style a.podcast-placeholder:focus-visible {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
 // Multimedia section collapsible summaries - matches the pub-abstract collapsed style
 // Collapsed by default, expandable on click with fade gradient and hover button
 
@@ -7240,6 +7922,12 @@ body.dark .full-text-btn a:focus,
     color: #fff;
     transform: translateX(-50%) scale(1.03);
   }
+}
+
+// Focus is moved here when the keyboard button expands a summary, so that reading
+// starts at its beginning; the summary is not a control, so it draws no ring.
+.multimedia-summary:focus {
+  outline: none;
 }
 
 // When expanded, remove constraints and hide fade/button
@@ -7531,6 +8219,12 @@ body.dark .section-heading > h1 {
 ////////////////////////////
 // Search Results Styling
 ////////////////////////////
+
+// Search marks each matching word in the results. Bootstrap pads every mark, which
+// split a hyphenated match such as 'mixed-effects' into 'mixed - effects'.
+#search .section-search-results mark {
+  padding: 0;
+}
 
 // Style search result titles with elegant colors
 #search > div > section.section-search-results h3,
@@ -8203,15 +8897,15 @@ table caption {
   color: inherit;
 }
 
-// Videos of the 'Videos and Podcasts' section. Each is a link to YouTube that
-// shows a thumbnail kept on this site, and the script in multimedia.md puts the
-// player in its place when it is pressed. The link has the box the player will
+// Videos of the 'Videos and Podcasts' section, and the videos and slide decks of
+// other pages (media-facades.html). Each is a link that shows a picture kept on
+// this site, and academic.js puts the player in its place when it is pressed. The link has the box the player will
 // have, so nothing moves when the image loads or the player replaces it. The
 // play button is drawn here, without an icon font: a dark disc with a white
 // ring and triangle, which turns the green of the section's button on hover and
 // focus. Its colours are kept in forced-colours mode, which would otherwise
 // paint the disc in the system background, where a white triangle can vanish.
-#multimedia .video-placeholder {
+.video-placeholder {
   display: block;
 
   // The site's link rules underline the links of this section and give them a
@@ -8257,12 +8951,100 @@ table caption {
   }
 }
 
-body.dark #multimedia .video-placeholder:focus-visible {
+body.dark .video-placeholder:focus-visible {
   outline-color: #67e8f9;
 }
 
+// A video sized by its own width and aspect ratio, and a slide deck, sit inline
+// where their players sat, and their pictures fill them without the margins of an
+// article's images. A deck shows its title slide on white, with a 'View slides'
+// label in place of the play button.
+.article-style .video-placeholder img {
+  margin: 0;
+}
+
+.video-placeholder.video-placeholder-box,
+.video-placeholder.slides-placeholder {
+  display: inline-block;
+  position: relative;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.video-placeholder.slides-placeholder,
+.video-placeholder.slides-placeholder:hover {
+  background-color: #fff !important;
+}
+
+.video-placeholder.slides-placeholder img {
+  object-fit: contain;
+}
+
+.video-placeholder.slides-placeholder::before {
+  content: none;
+}
+
+.video-placeholder.slides-placeholder::after {
+  content: 'View slides';
+  content: 'View slides' / '';
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.78);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  forced-color-adjust: none;
+  transition: background-color 0.15s ease;
+}
+
+.video-placeholder.slides-placeholder:hover::after,
+.video-placeholder.slides-placeholder:focus-visible::after {
+  background-color: #047857;
+}
+
+// The box each video sits in (multimedia.md), 16:9 by its top padding. From 768px
+// the video sits beside its entry's title and summary, 280px wide, top-aligned
+// with the title, which keeps each entry about as tall as its text. Once a video
+// is pressed its entry is .is-playing and returns to one column, so the player
+// plays at full width under the text.
+#multimedia .multimedia-video {
+  position: relative;
+  margin-top: 10px;
+  padding-top: 56.25%;
+}
+
+@media (min-width: 768px) {
+  #multimedia .multimedia-entry:has(> .multimedia-video):not(.is-playing) {
+    position: relative;
+    min-height: calc(1.35rem + 157.5px + 1rem);
+    padding-right: calc(1.2rem + 280px + 1.5rem);
+  }
+
+  #multimedia .multimedia-entry:not(.is-playing) > .multimedia-video {
+    position: absolute;
+    top: 1.35rem;
+    right: 1.2rem;
+    width: 280px;
+    height: 157.5px;
+    margin: 0;
+    padding: 0;
+  }
+
+  #multimedia .multimedia-entry:not(.is-playing) > .multimedia-video > a {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
 @media (max-width: 575px) {
-  #multimedia .video-placeholder::before {
+  .video-placeholder::before {
     width: 52px;
     height: 52px;
     margin: -26px 0 0 -26px;
@@ -9139,7 +9921,11 @@ body.dark .modal .btn:focus-visible {
 
 // Article outputs should read as results, rather than as a narrow, scrolling
 // line of source code. Source chunks keep horizontal scrolling; unclassified
-// knitr outputs wrap at the article width and retain their line breaks.
+// knitr outputs wrap at the article width and retain their line breaks. Code
+// embedded from GitHub (emgithub) also comes in an unclassified pre, but it is
+// source code, so it keeps its lines unwrapped and its colours. The exclusions sit
+// on the last part of each selector, because libsass silently drops a :not() with
+// a descendant inside it when a combinator follows.
 .article-style pre {
   position: relative;
   margin: 1.25rem 0 2.25rem;
@@ -9160,7 +9946,7 @@ body.dark .modal .btn:focus-visible {
   overflow-x: hidden;
 }
 
-.article-style pre:not([class]) > code {
+.article-style pre:not([class]) > code:not(.emgithub-file code) {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
   word-break: normal;
@@ -9179,7 +9965,7 @@ body.dark .modal .btn:focus-visible {
 // Rather than recolour a wrong guess, the guess is discarded: every token inside
 // an unclassified block gives its colour, weight and slant back to the block,
 // which leaves the output as plain text at the 11.9:1 the code itself uses.
-.article-style pre:not([class]) > code span[class*="hljs-"] {
+.article-style pre:not([class]) > code span[class*="hljs-"]:not(.emgithub-file span) {
   color: inherit;
   font-weight: inherit;
   font-style: inherit;
@@ -9384,11 +10170,23 @@ body.dark {
 :root {
   --article-toc-border: #d5dae0;
   --heading-anchor-hover: #237A69;
+  --fold-summary-hover: rgba(15, 23, 42, 0.035);
 }
 
 body.dark {
   --article-toc-border: #3b4658;
   --heading-anchor-hover: #5fe0d0;
+  --fold-summary-hover: rgba(255, 255, 255, 0.04);
+}
+
+// The faint fill that the boxes' summaries (Contents, session information, a long
+// reference list) take on hover, only where a pointer can hover: a touch screen
+// would keep it on the row last tapped.
+@media (hover: none) {
+  :root,
+  body.dark {
+    --fold-summary-hover: transparent;
+  }
 }
 
 .article-style nav.article-toc {
@@ -9409,7 +10207,7 @@ body.dark {
   align-items: center;
   margin: 0 !important;
   padding: 0.5rem 0.9rem;
-  border-radius: 0.5rem;
+  border-radius: calc(0.5rem - 1px);
   text-align: left !important;
   font-weight: 600;
   color: var(--text-secondary);
@@ -9430,8 +10228,13 @@ body.dark {
   transform: rotate(45deg);
 }
 
+.article-style nav.article-toc > details[open] > summary {
+  border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+}
+
 .article-style nav.article-toc > details > summary:hover {
   color: var(--text-primary);
+  background-color: var(--fold-summary-hover);
 }
 
 // The browser's own ring would lie over the box's border. This one is drawn just
