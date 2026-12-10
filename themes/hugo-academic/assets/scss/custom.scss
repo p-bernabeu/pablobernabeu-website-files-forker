@@ -721,8 +721,7 @@ body > div.container:last-of-type {
   }
   
   /* Constrain tag cloud height on small screens. With overflow-y hidden, a
-     visible overflow-x would compute to auto. The overlay that draws the
-     connecting lines is wider than the cloud, so a sideways swipe would then
+     visible overflow-x would compute to auto, and a sideways swipe could then
      scroll the tags out of place. */
   #tags .tag-cloud {
     max-height: none !important;
@@ -1240,9 +1239,10 @@ h3#related-podcasts {
 }
 
 // Sibling version (.md pages: id is on the h3 itself, p is a sibling)
-// Needed because h3#reference ~ p applies hanging indent to all subsequent siblings
-h3#related-podcast ~ p,
-h3#related-podcasts ~ p {
+// Needed because h3#reference ~ p applies hanging indent to all subsequent siblings.
+// The :not(:is()) is there for speed, as in the reference rule further down.
+h3#related-podcast ~ p:not(:is(.hanging-indent > p)),
+h3#related-podcasts ~ p:not(:is(.hanging-indent > p)) {
   text-indent: 0 !important;
   margin-left: 0 !important;
 }
@@ -2842,7 +2842,6 @@ body.dark {
   h4 a,
   .cv-btn,
   .cv-btn a,
-  .article-categories a,
   .tag-cloud a {
     text-decoration: none !important;
     text-decoration-color: transparent !important;
@@ -2867,7 +2866,6 @@ body.dark {
   h4 a:hover,
   .cv-btn:hover,
   .cv-btn a:hover,
-  .article-categories a:hover,
   .tag-cloud a:hover {
     text-decoration: none !important;
     text-decoration-color: transparent !important;
@@ -3093,13 +3091,23 @@ body.dark {
 
 #profile > div:nth-child(5) > div > ul {
   margin-bottom: 1.5rem !important;
+  list-style: none;
 }
 
-#profile > div:nth-child(5) > div > ul > div> div > a:link, #profile > div:nth-child(5) > div > ul > div> div > a {
+// The subsections were <div>s inside the <ul>, which is not a list to a screen
+// reader. As <li>s they would take the font size of the interests list above
+// (ul.ul-interests li) and the negative margin of every list item (ul > li),
+// so both are reset to keep them as they were.
+#profile > div:nth-child(5) > div > ul > li {
+  font-size: inherit;
+  margin-bottom: 0;
+}
+
+#profile > div:nth-child(5) > div > ul > li > div > a:link, #profile > div:nth-child(5) > div > ul > li > div > a {
   margin-right: -10px;
 }
 
-#profile > div:nth-child(5) > div > ul > div> div > a:link, #profile > div:nth-child(5) > div > ul > div> div > a:visited {
+#profile > div:nth-child(5) > div > ul > li > div > a:link, #profile > div:nth-child(5) > div > ul > li > div > a:visited {
   color: var(--text-secondary);
   background-color: transparent;
   display: block;
@@ -3109,7 +3117,7 @@ body.dark {
   transition: 0.4s, background-position 0s;
 }
 
-#profile > div:nth-child(5) > div > ul > div> div > a:hover {
+#profile > div:nth-child(5) > div > ul > li > div > a:hover {
   color: var(--text-hover);
 }
 
@@ -3209,8 +3217,9 @@ a.dsq-brlink {
   text-underline-offset: 2px;
 }
 
-// The category list and the CV button are exempt here, as in the dark theme.
-.article-categories a,
+// The CV button is exempt here, as in the dark theme. The category links are not: in
+// the dark theme they are the colour of the text around them, and in the light theme
+// barely darker, so the underline is what marks them as links.
 .cv-btn,
 .cv-btn a {
   text-decoration: none !important;
@@ -3615,21 +3624,21 @@ and from bio portrait information. */
   // Add margin between icons only (not on outer edges)
   .navbar-nav-right .nav-item:not(:last-child),
   .nav-icons .nav-item:not(:last-child) {
-    margin-right: #{"clamp(0.8rem, 1vw, 0.5rem)"} !important;
+    margin-right: #{"clamp(0.5rem, 1vw, 0.8rem)"} !important;
   }
   
   // Very narrow mobile viewports: reduce margin between icons
   @media (max-width: 400px) {
     .navbar-nav-right .nav-item:not(:last-child),
     .nav-icons .nav-item:not(:last-child) {
-      margin-right: #{"clamp(0.5rem, 0.8vw, 0.3rem)"} !important;
+      margin-right: #{"clamp(0.3rem, 0.8vw, 0.5rem)"} !important;
     }
   }
   
   @media (max-width: 350px) {
     .navbar-nav-right .nav-item:not(:last-child),
     .nav-icons .nav-item:not(:last-child) {
-      margin-right: #{"clamp(0.3rem, 0.6vw, 0.2rem)"} !important;
+      margin-right: #{"clamp(0.2rem, 0.6vw, 0.3rem)"} !important;
     }
   }
   
@@ -4201,9 +4210,9 @@ body.dark #bio > div > div > div.col-12.col-lg-8 > div.row > div > details > ul 
 }
 
 // A block folded behind its heading: the bio's Further Courses (about.html). Every
-// summary on the site is centred, full-width and unmarked, with margins that
-// publication-type-badges.css sets with !important and loads after this file, so
-// these rules name the class and the open state to outrank it. The heading keeps the
+// summary on the site is centred, full-width and unmarked, with margins set with
+// !important on `details summary`, so these rules name the class and the open state
+// to outrank them. The heading keeps the
 // size and place of the headings beside it, and a chevron after it, drawn like the
 // one of the Contents fold, points down while the block is closed and up while open.
 // The heading is an inline box, to keep the chevron beside the text, so its margins
@@ -5324,6 +5333,16 @@ body.dark #software > div > div > div.col-12 > div > div.media-body > div.btn-li
   vertical-align: middle !important;
 }
 
+// That display would otherwise show a button a script has hidden, such as
+// 'Copy APA' in the Citation dialog of a page that has no APA reference.
+.btn-outline-primary[hidden],
+.btn-sm[hidden],
+.btn-links .btn[hidden],
+.btn-links a[hidden],
+.btn-links button[hidden] {
+  display: none !important;
+}
+
 .btn-outline-primary i,
 .btn-sm i,
 .btn-links .btn i,
@@ -5647,9 +5666,10 @@ body.dark :is(#publication, #software, #blog) > div > div > div.col-12 > div > d
   opacity: 1;
 }
 
-// Specific gradient for applications-and-dashboards section (even section with different background)
-#software > div > div > div.col-12 > div > div.media-body > div.article-style:not(.is-short)::after {
-  background: linear-gradient(to bottom, transparent 0%, rgba(247, 250, 252, 0.7) 40%, rgba(247, 250, 252, 0.95) 70%, rgba(247, 250, 252, 1) 100%);
+// The fade ends in the background of its section, and even-numbered sections have
+// their own (_widgets.scss).
+:is(#publication, #software, #blog):nth-of-type(even) > div > div > div.col-12 > div > div.media-body > div.article-style:not(.is-short)::after {
+  background: linear-gradient(to bottom, transparent 0%, rgba($sta-home-section-even, 0.7) 40%, rgba($sta-home-section-even, 0.95) 70%, $sta-home-section-even 100%);
 }
 
 // Remove fade gradient and button when expanded
@@ -5658,9 +5678,13 @@ body.dark :is(#publication, #software, #blog) > div > div > div.col-12 > div > d
   display: none;
 }
 
-// Dark theme fade gradient - more visible with stronger opacity gradient
+// Dark theme fade gradient, ending in the section's own grey as above
 body.dark :is(#publication, #software, #blog) > div > div > div.col-12 > div > div.media-body > div.article-style:not(.is-short)::after {
-  background: linear-gradient(to bottom, transparent 0%, rgba(31, 41, 55, 0.7) 40%, rgba(31, 41, 55, 0.95) 70%, rgba(31, 41, 55, 1) 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba($sta-dark-home-section-odd, 0.7) 40%, rgba($sta-dark-home-section-odd, 0.95) 70%, $sta-dark-home-section-odd 100%);
+}
+
+body.dark :is(#publication, #software, #blog):nth-of-type(even) > div > div > div.col-12 > div > div.media-body > div.article-style:not(.is-short)::after {
+  background: linear-gradient(to bottom, transparent 0%, rgba($sta-dark-home-section-even, 0.7) 40%, rgba($sta-dark-home-section-even, 0.95) 70%, $sta-dark-home-section-even 100%);
 }
 
 // When expanded, show full content and remove padding
@@ -6133,6 +6157,18 @@ body.dark .article-style h6 a:hover, body.dark .article-style h6 a:active {
   background-color: transparent !important;
 }
 
+/* On the light theme the same links in the Videos headings are slate blue beside the
+   heading's dark grey (2.4:1), too close to mark them, so they take the green underline
+   of content links. On hover the home headings' own underline takes over. */
+#multimedia h2 a:link:not(:hover),
+#multimedia h3 a:link:not(:hover),
+#multimedia h4 a:link:not(:hover) {
+  text-decoration: underline !important;
+  text-decoration-color: #16a34a !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px !important;
+}
+
 article .article-metadata {
   margin-bottom: 2px !important;
 }
@@ -6539,8 +6575,9 @@ html body .article-tags a.ancillary-tag:focus:visited {
   }
 }
 
-// Dark theme pagination
-[data-theme="dark"] {
+// Dark theme pagination. It follows body.dark, which the theme switch sets, like the
+// rest of the dark theme.
+body.dark {
   .pagination .page-link {
     background-color: #2a2a2a !important;
     color: #fff !important;
@@ -6850,9 +6887,18 @@ div.lds-ring:after {
   overflow-wrap: anywhere; // a long DOI otherwise runs past a phone's edge
 }
 
-// Sibling rule for Hugo/Goldmark-rendered plain-Markdown reference sections
-h2#references ~ p, h3#references ~ p, h4#references ~ p,
-h2#reference  ~ p, h3#reference  ~ p, h4#reference  ~ p {
+// Sibling rule for Hugo/Goldmark-rendered plain-Markdown reference sections.
+// The :not() lets the browser reject each of the thousands of related-reference
+// paragraphs (div.hanging-indent > p) before it walks back through their earlier
+// siblings, a cost that grows with the square of the list and froze the largest
+// publication pages. The :is() inside keeps LibSass from dropping the :not(),
+// which it does to a complex :not() that is nested or repeated.
+h2#references ~ p:not(:is(.hanging-indent > p)),
+h3#references ~ p:not(:is(.hanging-indent > p)),
+h4#references ~ p:not(:is(.hanging-indent > p)),
+h2#reference ~ p:not(:is(.hanging-indent > p)),
+h3#reference ~ p:not(:is(.hanging-indent > p)),
+h4#reference ~ p:not(:is(.hanging-indent > p)) {
   text-indent: -2em;
   margin-left: 2em;
   overflow-wrap: anywhere;
@@ -7353,7 +7399,8 @@ section.home-section table.table-preview > tfoot tr {
 }
 
 .article-style .table-preview-toggle,
-section.home-section .table-preview-toggle {
+section.home-section .table-preview-toggle,
+#search-hits .table-preview-toggle {
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -7368,25 +7415,29 @@ section.home-section .table-preview-toggle {
 // The tint is the button's own teal, which has to be !important to outrank the
 // site-wide button:hover fill, a mint green.
 .article-style .table-preview-toggle:focus-visible,
-section.home-section .table-preview-toggle:focus-visible {
+section.home-section .table-preview-toggle:focus-visible,
+#search-hits .table-preview-toggle:focus-visible {
   background: rgba(55, 158, 138, 0.12) !important;
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
 .article-style .table-preview-toggle:focus:not(:focus-visible),
-section.home-section .table-preview-toggle:focus:not(:focus-visible) {
+section.home-section .table-preview-toggle:focus:not(:focus-visible),
+#search-hits .table-preview-toggle:focus:not(:focus-visible) {
   outline: none;
 }
 
 @media (hover: hover) {
   .article-style .table-preview-toggle:hover,
-  section.home-section .table-preview-toggle:hover {
+  section.home-section .table-preview-toggle:hover,
+  #search-hits .table-preview-toggle:hover {
     background: rgba(55, 158, 138, 0.12) !important;
   }
 
   body.dark .article-style .table-preview-toggle:hover,
-  body.dark section.home-section .table-preview-toggle:hover {
+  body.dark section.home-section .table-preview-toggle:hover,
+  body.dark #search-hits .table-preview-toggle:hover {
     background: rgba(55, 158, 138, 0.2) !important;
   }
 }
@@ -7496,7 +7547,7 @@ section.home-section .table-preview-toggle:focus:not(:focus-visible) {
   
   // remove Experience from profile subsections in mobile only
   @media (max-width: 991px) {
-    #profile > div:nth-child(5) > div > ul > div:nth-child(1) {
+    #profile > div:nth-child(5) > div > ul > li:nth-child(1) {
       display: none;
     }
   }
@@ -7947,9 +7998,11 @@ body.dark .article-style a.podcast-placeholder:focus-visible {
 }
 
 // Dark theme adjustments for multimedia summary
+// The Videos section is an even-numbered one, as the light gradient above assumes, so
+// the fade ends in that section's grey.
 body.dark .multimedia-summary {
   &::after {
-    background: linear-gradient(to bottom, transparent 0%, rgba(30, 30, 30, 0.7) 40%, rgba(30, 30, 30, 0.95) 70%, rgba(30, 30, 30, 1) 100%);
+    background: linear-gradient(to bottom, transparent 0%, rgba($sta-dark-home-section-even, 0.7) 40%, rgba($sta-dark-home-section-even, 0.95) 70%, $sta-dark-home-section-even 100%);
   }
   
   &::before {
@@ -7990,8 +8043,11 @@ body.dark .multimedia-entry.bg-alt {
   background-color: rgba(255, 255, 255, 0.03);
 }
 
+// The same grey under the entry's 3% white tint
+$multimedia-alt-dark: mix(#fff, $sta-dark-home-section-even, 3%);
+
 body.dark .multimedia-entry.bg-alt .multimedia-summary::after {
-  background: linear-gradient(to bottom, transparent 0%, rgba(36, 36, 36, 0.7) 40%, rgba(36, 36, 36, 0.95) 70%, rgba(36, 36, 36, 1) 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba($multimedia-alt-dark, 0.7) 40%, rgba($multimedia-alt-dark, 0.95) 70%, $multimedia-alt-dark 100%);
 }
 
 // Add margin under section headings 
@@ -8224,6 +8280,34 @@ body.dark .section-heading > h1 {
 // split a hyphenated match such as 'mixed-effects' into 'mixed - effects'.
 #search .section-search-results mark {
   padding: 0;
+}
+
+// The search lists ten results and then a 'Show all N results' button, which takes
+// the long-table preview's button (the .table-preview-toggle rules).
+#search-hits .search-show-all {
+  margin: 0.6rem 0 1.5rem;
+  text-align: center;
+}
+
+// The sentence shown under a result whose match is in its text links to that
+// sentence. It keeps the colour of the summary it replaces, with a faint underline
+// and without the shading of links in running text, so that it reads as text and
+// the title stays the result's main link. The #search step outranks the teal of
+// 'html body .search-results .search-hit a' and the plain links of
+// '#search > div > section.section-search-results a', both further down.
+html body #search .search-hit a.search-hit-sentence,
+html body.dark #search .search-hit a.search-hit-sentence {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor;
+  background-image: none !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(128, 128, 128, 0.5) !important;
+  text-underline-offset: 0.15em;
+}
+
+html body #search .search-hit a.search-hit-sentence:hover,
+html body #search .search-hit a.search-hit-sentence:focus-visible {
+  text-decoration-color: currentColor !important;
 }
 
 // Style search result titles with elegant colors
@@ -8601,31 +8685,35 @@ html body.dark .search-hit a h6 {
   padding-left: 0; /* Optional: Removes the default list indentation */
 }
 
-// Collapsed code chunks styling - centre the Expand/Collapse button. The summary
-// margins are left to static/css/publication-type-badges.css, which loads after this
-// bundle and sets them with !important on `details summary` and
-// `details[open] summary`, so a margin set here on those selectors would never apply.
+// Every summary on the site is centred, full-width and unmarked, the Expand/Collapse
+// link of a code chunk among them, with a bottom margin of 0.5rem, or 0.3rem when
+// open. The margins carry !important, so a summary that needs others names more.
 details summary {
   cursor: pointer !important;
+  margin-bottom: 0.5rem !important;
   text-align: center !important;
   display: block !important;
   list-style: none !important;
   width: 100% !important;
-  
+
   &::-webkit-details-marker {
     display: none !important;
   }
+}
+
+details[open] summary {
+  margin-bottom: 0.3rem !important;
 }
 
 // The "Collapse" link of an open code chunk labels the code directly beneath it, so
 // it sits close to the block. That takes two rules. The summary's bottom margin and
 // the 1.25rem top margin that `.article-style pre` gives the code block are adjoining
 // sibling margins, which collapse to the larger of the two, so shrinking the summary
-// margin alone would leave the gap at 1.25rem. publication-type-badges.css already
-// gives `details[open] summary` 0.3rem. The value is repeated here, with the extra
-// class and the !important needed to outrank that rule, so the gap does not depend on
-// a stylesheet loaded elsewhere. A collapsed chunk keeps that file's 0.5rem, which
-// holds the "Expand" link clear of whatever follows.
+// margin alone would leave the gap at 1.25rem. `details[open] summary` above already
+// gives 0.3rem. The value is repeated here, with the extra class and the !important
+// needed to outrank that rule, so the gap does not depend on a rule written for every
+// summary. A collapsed chunk keeps that rule's 0.5rem, which holds the "Expand" link
+// clear of whatever follows.
 .article-style details[open] > summary {
   margin-bottom: 0.3rem !important;
 }
@@ -8660,22 +8748,23 @@ details summary {
 // 0.5rem sits inside the <details> and is added to it, so a collapsed chunk was
 // separated from what follows by 1.75rem rather than the 1.25rem intended.
 // Taking the inner margin off a closed chunk leaves exactly the rule above.
-// publication-type-badges.css sets it with !important on `details summary`, so
-// this has to answer in kind.
+// `details summary` above sets it with !important, so this has to answer in kind.
 .article-style details:not([open]) > summary {
   margin-bottom: 0 !important;
 }
 
 // The "Expand" link's teal, set inline by academic.js through this variable: #237A69
-// reaches 5.2:1 on the white page, and the lighter #379E8A 5.5:1 on the dark one. The
-// quieter "Collapse" grey is set the same way, at 5.3:1 and 7.0:1.
+// reaches 5.2:1 on the white page, and the lighter #38A18D 5.7:1 on the dark one. The
+// preview buttons take the same teal, and on the dark theme's paler panels (the home
+// page's sections, the search results) it still reaches 4.5:1. The quieter "Collapse"
+// grey is set the same way, at 5.3:1 and 7.0:1.
 :root {
   --code-fold-expand: #237A69;
   --code-fold-collapse: #6b6b6b;
 }
 
 body.dark {
-  --code-fold-expand: #379E8A;
+  --code-fold-expand: #38A18D;
   --code-fold-collapse: #94a3b8;
 }
 
@@ -8814,21 +8903,61 @@ body.dark h3 {
   }
 }
 
-// The home page's opening line (`intro` in content/home/publication.md), styled
-// as a section subtitle. On desktop the heading block, hidden above, is shown
-// again for it, with the title still hidden.
+// The home page's opening line (`intro` in content/home/publication.md), set as a
+// lede: a step larger than the abstracts, about 80 characters to the line, in a
+// grey between theirs and the author lists' (8:1 light, 7.2:1 dark). The measure is
+// right padding, not max-width, so that the rule under it on desktop spans the
+// column at any text size; on narrow screens the padding falls to zero. font-size
+// needs !important to beat the subtitle rules, which carry it.
 #publication .section-heading > .home-intro {
-  margin-top: 0;
-  margin-bottom: 1rem;
+  margin: 0.5rem 0 1.75rem;
+  padding-right: calc(100% - 38em);
+  font-size: 1.125rem !important;
+  line-height: 1.55;
+  color: #4e4f5c;
+  text-wrap: pretty;
 }
 
+body.dark #publication .section-heading > .home-intro {
+  color: #abb8c9;
+}
+
+// The link takes the sentence's colour, as links in prose do elsewhere, so the
+// green underline marks it; it never breaks across lines.
+#publication .section-heading > .home-intro a {
+  color: inherit;
+  white-space: nowrap;
+}
+
+// On desktop the heading block, hidden above, is shown again for the line, with
+// the list's 15 px gutter on the right so that the rule ends level with the
+// thumbnails. The rule stands in for the 'Publications' title, which is hidden
+// there from sight but not from screen readers. Below 992 px the title shows and
+// separates the line from the list.
 @media (min-width: 992px) {
   #publication .col-12.section-heading:has(> .home-intro) {
     display: block !important;
+    padding-right: 15px !important;
+  }
+
+  #publication .col-12.section-heading:has(> .home-intro) > h2 {
+    display: block !important;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0);
+    white-space: nowrap !important;
   }
 
   #publication .section-heading > .home-intro {
-    margin-bottom: 1.75rem;
+    margin: 0 0 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 1.15rem !important;
+    line-height: 1.5;
+    text-wrap: balance;
   }
 }
 
@@ -9087,13 +9216,13 @@ body.dark .video-placeholder:focus-visible {
     margin-right: 0 !important;
   }
   
-  #profile > div:nth-child(5) > div > ul > div:nth-child(1) > div {
+  #profile > div:nth-child(5) > div > ul > li:nth-child(1) > div {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
   }
   
-  #profile > div:nth-child(5) > div > ul > div:nth-child(1) > div > a {
+  #profile > div:nth-child(5) > div > ul > li:nth-child(1) > div > a {
     display: inline !important;
     visibility: visible !important;
     opacity: 1 !important;
@@ -9329,19 +9458,29 @@ body #publication > div > div > div.col-12 > div > div.media-body > div.btn-link
 // counts a <select> focused by a click as focused from the keyboard, so a click
 // marks the field with data-pointer-focus (layouts/section/publication.html)
 // until a key is pressed in it or it loses focus, and a marked field shows no
-// outline.
-.universal-wrapper .form-row.mb-4 .pub-filters:focus {
+// outline. The search field beside them is a Bootstrap field too and takes the
+// same outline. A text field shows it after a click as well, as browsers do.
+.universal-wrapper .form-row.mb-4 .pub-filters:focus,
+.universal-wrapper .form-row.mb-4 .filter-search:focus {
   border-color: #ced4da;
   box-shadow: none;
 }
 
-.universal-wrapper .form-row.mb-4 .pub-filters:focus-visible:not([data-pointer-focus]) {
+.universal-wrapper .form-row.mb-4 .pub-filters:focus-visible:not([data-pointer-focus]),
+.universal-wrapper .form-row.mb-4 .filter-search:focus-visible {
   outline: 2px solid #0e7490;
   outline-offset: 2px;
 }
 
-body.dark .universal-wrapper .form-row.mb-4 .pub-filters:focus-visible:not([data-pointer-focus]) {
+body.dark .universal-wrapper .form-row.mb-4 .pub-filters:focus-visible:not([data-pointer-focus]),
+body.dark .universal-wrapper .form-row.mb-4 .filter-search:focus-visible {
   outline-color: #67e8f9;
+}
+
+// Bootstrap's grey placeholder is 2.2:1 on the dark field. The dark theme's
+// tertiary text colour gives 4.9:1 and still reads paler than typed text.
+body.dark .universal-wrapper .form-row.mb-4 .filter-search::placeholder {
+  color: var(--text-tertiary);
 }
 
 .universal-wrapper .form-row.mb-4 > div:nth-child(2),
@@ -10198,10 +10337,10 @@ body.dark {
   overflow-wrap: break-word;
 }
 
-// Every summary on the site is centred, full-width and unmarked, with margins that
-// publication-type-badges.css sets with !important, and that stylesheet loads after
-// this one. Naming the nav and the <details> makes these selectors outrank both it
-// and the code chunks' rules on `.article-style details > summary`.
+// Every summary on the site is centred, full-width and unmarked, with margins set
+// with !important on `details summary`. Naming the nav and the <details> makes these
+// selectors outrank both that rule and the code chunks' rules on
+// `.article-style details > summary`.
 .article-style nav.article-toc > details > summary {
   display: flex !important;
   align-items: center;
