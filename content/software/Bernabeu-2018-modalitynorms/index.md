@@ -16,7 +16,7 @@ image:
 url_fulltext: 'https://doi.org/10.31234/osf.io/s2c5h'
 links:
 - name: Complete web application
-  url: 'https://pablobernabeu.shinyapps.io/Dutch-modality-exclusivity-norms/'
+  url: 'https://pablobernabeu.github.io/dutch-norms/'
 - name: Reduced dashboard
   url: '/dashboards/Dutch-modality-exclusivity-norms'
 - name: Posit Cloud
@@ -216,7 +216,7 @@ The notes below describe the main steps and difficulties in developing the app, 
 
 ## Static Version Published on RPubs
 
-A reduced, [*static* version](https://rpubs.com/pcbernabeu/Dutch-modality-exclusivity-norms) makes the content more widely available. Without some of the reactive features, the dashboard can be published as a standard website (e.g., on a personal website or on [RPubs](https://rpubs.com/)) with no need for a Shiny server. Although this type of website is called 'static', it can keep many interactive features through JavaScript-based R packages such as leaflet for maps, DT for tables and plotly for plots.
+A reduced, [*static* version](https://pablobernabeu.github.io/dashboards/Dutch-modality-exclusivity-norms/) makes the content more widely available. Without some of the reactive features, the dashboard can be published as a standard website (e.g., on a personal website or on [RPubs](https://rpubs.com/)) with no need for a Shiny server. Although this type of website is called 'static', it can keep many interactive features through JavaScript-based R packages such as leaflet for maps, DT for tables and plotly for plots.
 
 To create the Flexdashboard-only version from the Flexdashboard-Shiny version, I deleted `runtime: shiny` from the YAML header and disabled the Shiny reactive inputs and objects, as shown below.
 
@@ -230,6 +230,6 @@ To create the Flexdashboard-only version from the Flexdashboard-Shiny version, I
 
 ## References
 
-Bernabeu, P. (2018). *Dutch modality exclusivity norms for 336 properties and 411 concepts* [Web application]. https://pablobernabeu.shinyapps.io/Dutch-modality-exclusivity-norms/
+Bernabeu, P. (2018). *Dutch modality exclusivity norms for 336 properties and 411 concepts* [Web application]. https://pablobernabeu.github.io/dutch-norms/
 
 Bernabeu, P. (2024). *Dutch-modality-exclusivity-norms-Bernabeu-2018* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.10615944
