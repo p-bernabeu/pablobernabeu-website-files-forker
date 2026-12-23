@@ -18,7 +18,7 @@ citations:
   - label: 'Citation (CRAN)'
     file: cite-cran.bib
     group: R
-  - label: 'Citation (PyPI)'
+  - label: 'Citation (Zenodo)'
     file: cite-pypi.bib
     group: Python
 categories:
@@ -71,7 +71,7 @@ pilotr (Bernabeu, 2026a, 2026b) makes a planned study executable before any data
 
 ## Detection, Precision and Exaggeration
 
-A simulation-based design analysis should establish how often the target effect is detected, how precisely it is estimated and how much the statistically significant estimates exaggerate it. Figure 1 reports detection across participant counts, Figure 2 precision over a wider range of counts, and Figure 3 the exaggeration that survives a significance filter.
+A simulation-based design analysis should establish how often the target effect is detected, how precisely it is estimated and how much the statistically significant estimates exaggerate it. Figure 1 reports detection across participant counts, Figure 2 precision over a wider range of counts, and Figure 3 the exaggeration among the estimates that pass a significance filter.
 
 <figure>
 <img src="images/power-curve-1.png" alt="Illustrative power curve for a priming effect across sample sizes, with an 80% reference line" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;">
@@ -96,4 +96,4 @@ Treat the specification, simulation seed, package version, number of replicates 
 
 Bernabeu, P. (2026a). *pilotr: Simulate experimental and behavioural data from a portable design specification* (Version 0.4.0) [Computer software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.pilotr
 
-Bernabeu, P. (2026b). *pilotr: Simulate experimental and behavioural data from a portable design specification* (Version 0.4.0) [Computer software]. PyPI. https://pypi.org/project/pilotr/0.4.0/
+Bernabeu, P. (2026b). *pilotr: Simulate experimental and behavioural data from a portable design specification* (Version 0.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24432290

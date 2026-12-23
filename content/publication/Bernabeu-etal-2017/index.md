@@ -5,7 +5,7 @@ authors:
 date: "2017-07-01"
 diagram: true
 abstract: 'We tested whether conceptual processing is modality-specific by tracking the time course of the Conceptual Modality Switch effect. Forty-six participants verified the relation between property words and concept words. The conceptual modality of consecutive trials was manipulated in order to produce an Auditory-to-visual switch condition, a Haptic-to-visual switch condition, and a Visual-to-visual, no-switch condition. Event-Related Potentials (ERPs) were time-locked to the onset of the first word (property) in the target trials so as to measure the effect online and to avoid a within-trial confound. A switch effect was found, characterized by more negative ERP amplitudes for modality switches than no-switches. It proved significant in four typical time windows from 160 to 750 milliseconds post word onset, with greater strength in posterior brain regions, and after 350 milliseconds. These results suggest that conceptual processing may be modality-specific in certain tasks, but also that the early stage of processing is relatively amodal.'
-lay_summary: "Whether understanding words draws on the senses is often tested through a switching cost, a slower response when consecutive items concern different senses. To track when the cost appears, brain activity was recorded while forty-six Dutch speakers judged whether a property could describe a concept, as in 'soundless answer'. Each test pair concerned vision and followed a pair about hearing, touch or vision. The brain’s electrical response to the test pair’s first word was more negative after a switch than after none. This difference was statistically significant in four time windows between 160 and 750 milliseconds after the word appeared, though in the earliest it varied by scalp area. It was stronger over the back of the head and after 350 milliseconds. Response times, unreliable in this design, showed no switch effect. The authors conclude that understanding words may draw on the senses in some tasks, but that its early stage is relatively independent of them."
+lay_summary: "Whether the understanding of words draws on the senses is often tested through a switching cost, a slower response when consecutive items concern different senses. To track when the cost appears, brain activity was recorded while forty-six Dutch speakers judged whether a property could describe a concept, as in 'soundless answer'. Each test pair concerned vision and followed a pair about hearing, touch or vision. The brain’s electrical response to the test pair’s first word was more negative after a switch than after none. This difference was statistically significant in four time windows between 160 and 750 milliseconds after the word appeared, though in the earliest it varied by scalp area. It was stronger over the back of the head and after 350 milliseconds. Response times, unreliable in this design, showed no switch effect. The authors conclude that understanding words may draw on the senses in some tasks, but that its early stage is relatively independent of them."
 categories:
   - conceptual processing
   - conceptual replication
@@ -27,7 +27,7 @@ links:
 projects:
 # - internal-project
 publishDate: "2017-01-01"
-publication: 'In G. Gunzelmann, A. Howes, T. Tenbrink, & E. J. Davelaar (Eds.), *Proceedings of the 39th Annual Conference of the Cognitive Science Society* (pp. 1629–1634). Austin, TX: Cognitive Science Society'
+publication: 'In G. Gunzelmann, A. Howes, T. Tenbrink, & E. J. Davelaar (Eds.), *Proceedings of the 39th Annual Conference of the Cognitive Science Society* (pp. 1629–1634). Cognitive Science Society'
 publication_short: 
 publication_types:
 - "1"
@@ -75,7 +75,7 @@ graph TD
 
 ### Reference
 
-Bernabeu, P., Willems, R. M., & Louwerse, M. M. (2017). Modality switch effects emerge early and increase throughout conceptual processing: Evidence from ERPs. In G. Gunzelmann, A. Howes, T. Tenbrink, & E. J. Davelaar (Eds.), *Proceedings of the 39th Annual Conference of the Cognitive Science Society* (pp. 1629–1634). Austin, TX: Cognitive Science Society. https://doi.org/10.31234/osf.io/a5pcz
+Bernabeu, P., Willems, R. M., & Louwerse, M. M. (2017). Modality switch effects emerge early and increase throughout conceptual processing: Evidence from ERPs. In G. Gunzelmann, A. Howes, T. Tenbrink, & E. J. Davelaar (Eds.), *Proceedings of the 39th Annual Conference of the Cognitive Science Society* (pp. 1629–1634). Cognitive Science Society. https://doi.org/10.31234/osf.io/a5pcz
 
 
 ### Related podcasts

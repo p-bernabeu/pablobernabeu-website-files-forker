@@ -18,7 +18,7 @@ citations:
   - label: 'Citation (CRAN)'
     file: cite-cran.bib
     group: R
-  - label: 'Citation (PyPI)'
+  - label: 'Citation (Zenodo)'
     file: cite-pypi.bib
     group: Python
 categories:
@@ -82,7 +82,7 @@ The Python implementation also has a Streamlit app, which offers a gallery of th
 
 ## One Set of Conventions, Audited at the End
 
-Colour, interval and labelling conventions carry from the observed distribution of a simulated lexical-decision experiment, through the model estimates, to the figure that will leave the project. Figure 1 shows the observed distributions, Figure 2 the model estimates drawn from the same data, and Figure 3 the version that the accessibility audit asked for.
+Colour, interval and labelling conventions carry from the observed distribution of a simulated lexical-decision experiment, through the model estimates, to the figure that will be shared. Figure 1 shows the observed distributions, Figure 2 the model estimates drawn from the same data, and Figure 3 the version corrected after the accessibility audit.
 
 <figure>
 <img src="images/distribution-1.png" alt="Empirical cumulative distributions of lexical-decision reaction times for related and unrelated primes, with quartile guides" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;">
@@ -105,6 +105,6 @@ The recommended workflow is to keep the plotting code with the analysis, record 
 
 ## References
 
-Bernabeu, P. (2026a). *depictr: A unified, colourblind-safe toolkit for publication-ready statistical visualisation* (Version 0.4.0) [Computer software]. PyPI. https://pypi.org/project/depictr/0.4.0/
+Bernabeu, P. (2026a). *depictr: A unified, colourblind-safe toolkit for publication-ready statistical visualisation* (Version 0.4.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24443182
 
 Bernabeu, P. (2026b). *depictr: A unified toolkit for visualising statistical models and data* (Version 0.4.0) [Computer software]. Comprehensive R Archive Network (CRAN). https://doi.org/10.32614/CRAN.package.depictr
